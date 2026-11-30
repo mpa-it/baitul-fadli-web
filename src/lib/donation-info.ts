@@ -2,7 +2,11 @@
 export const DONATION_INFO = {
   /** Tanggal mulai program donasi rutin (sesuai pengumuman takmir). */
   startLabel: "1 Desember 2026",
-  startDate: "2026-12-01",
+  /**
+   * Tanggal mulai pembuatan tagihan & pengingat otomatis. Saat ini DIHIDUPKAN lebih awal untuk uji coba.
+   * Setelah uji coba selesai, ubah menjadi "2026-12-01" agar tagihan baru dibuat mulai tanggal pengumuman.
+   */
+  billingStartDate: "2026-11-01",
   window: "tanggal 01 – 10 setiap bulan",
   qrisImage: "/images/qris-mbf.jpg",
   qrisTitle: "Infaq Shodaqoh Operasional",
@@ -16,7 +20,7 @@ export function confirmWhatsappUrl(): string {
   return `https://wa.me/${digits}`;
 }
 
-/** Apakah program donasi rutin sudah dimulai pada tanggal `today` (YYYY-MM-DD)? */
-export function programStarted(today: string, startDate: string = DONATION_INFO.startDate): boolean {
+/** Apakah tagihan & pengingat otomatis sudah boleh dibuat pada tanggal `today` (YYYY-MM-DD)? */
+export function programStarted(today: string, startDate: string = DONATION_INFO.billingStartDate): boolean {
   return today >= startDate;
 }

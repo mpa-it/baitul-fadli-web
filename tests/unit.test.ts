@@ -138,10 +138,14 @@ describe("email internal dari nomor HP", () => {
 });
 
 describe("programStarted", () => {
-  it("tagihan baru dibuat mulai 1 Desember 2026", () => {
-    expect(programStarted("2026-11-30")).toBe(false);
-    expect(programStarted("2026-12-01")).toBe(true);
+  it("tagihan dibuat mulai tanggal mulai penagihan (saat ini dihidupkan untuk uji coba)", () => {
+    expect(programStarted("2026-10-31")).toBe(false);
+    expect(programStarted("2026-11-30")).toBe(true);
     expect(programStarted("2027-01-15")).toBe(true);
+  });
+  it("dapat ditahan sampai 1 Desember 2026", () => {
+    expect(programStarted("2026-11-30", "2026-12-01")).toBe(false);
+    expect(programStarted("2026-12-01", "2026-12-01")).toBe(true);
   });
   it("tanggal mulai dapat diganti (mis. untuk uji)", () => {
     expect(programStarted("2026-11-30", "2000-01-01")).toBe(true);
