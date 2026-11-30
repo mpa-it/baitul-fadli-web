@@ -190,11 +190,21 @@ export function MoneyField({
   label,
   hint,
   defaultValue,
+  allowNegative = false,
   ...props
-}: Omit<ComponentProps<"input">, "defaultValue"> & { label: string; hint?: ReactNode; name: string; defaultValue?: number | string | null }) {
+}: Omit<ComponentProps<"input">, "defaultValue"> & {
+  label: string;
+  hint?: ReactNode;
+  name: string;
+  defaultValue?: number | string | null;
+  /** Izinkan nilai negatif (mis. saldo awal defisit). Ketik "-" di depan angka. */
+  allowNegative?: boolean;
+}) {
   const fmt = (v: string) => {
+    const neg = allowNegative && v.trim().startsWith("-");
     const digits = v.replace(/[^0-9]/g, "");
-    return digits ? Number(digits).toLocaleString("id-ID") : "";
+    if (!digits) return neg ? "-" : "";
+    return (neg ? "-" : "") + Number(digits).toLocaleString("id-ID");
   };
   const [value, setValue] = useState(defaultValue ? fmt(String(Math.round(Number(defaultValue)))) : "");
   return (
@@ -205,7 +215,7 @@ export function MoneyField({
           <input
             {...a}
             {...props}
-            inputMode="numeric"
+            inputMode={allowNegative ? "text" : "numeric"}
             autoComplete="off"
             value={value}
             onChange={(e) => setValue(fmt(e.target.value))}

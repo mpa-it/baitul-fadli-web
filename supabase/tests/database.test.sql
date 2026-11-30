@@ -1,7 +1,7 @@
 -- Test keamanan (RLS/RBAC) dan logika bisnis. Jalankan: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(124);
+select plan(126);
 
 -- ---------------------------------------------------------------------
 -- Fixture: 3 user (admin, donatur A, donatur B)
@@ -255,7 +255,9 @@ select lives_ok($$ select public.set_account_opening('cash', 1000000) $$, 'admin
 select is((select balance from public.get_account_balances() where id = 'cash'),
   (select 1000000 + coalesce(sum(case when type = 'income' then amount else -amount end), 0) from public.transactions where account_id = 'cash'),
   'saldo akun = saldo awal + mutasi');
-select throws_ok($$ select public.set_account_opening('cash', -1) $$, 'P0001', null, 'saldo awal negatif ditolak');
+select throws_ok($$ select public.set_account_opening('cash', -1000000000000) $$, 'P0001', null, 'saldo awal di luar batas wajar ditolak');
+select lives_ok($$ select public.set_account_opening('cash', -250000) $$, 'saldo awal negatif (defisit) diizinkan');
+select is((select opening_balance from public.fund_accounts where id = 'cash'), -250000::numeric, 'saldo awal negatif tersimpan');
 select is(jsonb_array_length(public.finance_summary('2026-01-01', '2026-12-31') -> 'by_account'), 2, 'ringkasan memuat rincian 2 akun');
 select throws_ok($$
   insert into public.transactions (type, category_id, amount, transaction_date, description, account_id)

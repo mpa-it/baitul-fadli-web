@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { subscriptionSchema, transactionSchema, confirmPaymentSchema, registerSchema, eventSchema } from "../src/lib/validation";
+import { subscriptionSchema, transactionSchema, confirmPaymentSchema, openingBalanceSchema, registerSchema, eventSchema } from "../src/lib/validation";
 import { nextDueDate } from "../src/lib/schedule";
 import { programStarted } from "../src/lib/donation-info";
 import { formatPeriodKey } from "../src/lib/format";
@@ -149,5 +149,17 @@ describe("programStarted", () => {
   });
   it("tanggal mulai dapat diganti (mis. untuk uji)", () => {
     expect(programStarted("2026-11-30", "2000-01-01")).toBe(true);
+  });
+});
+
+describe("openingBalanceSchema", () => {
+  it("menerima saldo awal negatif berformat ribuan", () => {
+    const r = openingBalanceSchema.safeParse({ account: "cash", amount: "-4.230.950" });
+    expect(r.success && r.data.amount).toBe(-4230950);
+  });
+  it("menerima nol & positif, menolak di luar batas", () => {
+    expect(openingBalanceSchema.safeParse({ account: "bsi", amount: "5.000.000" }).data?.amount).toBe(5000000);
+    expect(openingBalanceSchema.safeParse({ account: "bsi", amount: "" }).data?.amount).toBe(0);
+    expect(openingBalanceSchema.safeParse({ account: "bsi", amount: "-999999999999" }).success).toBe(false);
   });
 });

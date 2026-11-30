@@ -90,7 +90,7 @@ export default async function SettingsPage() {
             <ActionForm key={a.id} action={setOpeningBalanceAction} className="space-y-3">
               <input type="hidden" name="account" value={a.id} />
               <fieldset disabled={(publishedCount ?? 0) > 0} className="space-y-3">
-                <MoneyField label={`Saldo awal ${a.name}`} name="amount" defaultValue={Number(a.opening_balance)} />
+                <MoneyField label={`Saldo awal ${a.name}`} name="amount" defaultValue={Number(a.opening_balance)} allowNegative hint="Boleh negatif (defisit): awali dengan tanda minus, contoh −4.230.950." />
                 <SubmitButton variant="secondary" pendingText="Menyimpan…">Simpan</SubmitButton>
               </fieldset>
             </ActionForm>

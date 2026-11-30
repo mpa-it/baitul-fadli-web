@@ -147,8 +147,13 @@ export const voluntaryStatusSchema = z.object({
 export const openingBalanceSchema = z.object({
   account: z.enum(ACCOUNT_IDS),
   amount: z.preprocess(
-    (v) => (typeof v === "string" ? v.replace(/[^0-9]/g, "") || "0" : v),
-    z.coerce.number({ message: "Nominal tidak valid." }).int().min(0).max(100_000_000_000, "Nominal terlalu besar."),
+    // boleh negatif (saldo awal defisit): tanda "-" di depan dipertahankan
+    (v) => (typeof v === "string" ? (v.trim().startsWith("-") ? "-" : "") + (v.replace(/[^0-9]/g, "") || "0") : v),
+    z.coerce
+      .number({ message: "Nominal tidak valid." })
+      .int()
+      .min(-100_000_000_000, "Nominal terlalu kecil.")
+      .max(100_000_000_000, "Nominal terlalu besar."),
   ),
 });
 
