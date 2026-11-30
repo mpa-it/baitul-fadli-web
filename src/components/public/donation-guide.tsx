@@ -1,5 +1,6 @@
 import { Download, HandCoins, Landmark, MessageCircle, QrCode } from "lucide-react";
 import { CopyButton } from "@/components/public/copy-button";
+import { GuideDownload } from "@/components/public/guide-download";
 import { DONATION_INFO as D, confirmWhatsappUrl } from "@/lib/donation-info";
 
 const optionCard = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
@@ -124,6 +125,8 @@ export function DonationGuide() {
           </a>
         </div>
       </section>
+
+      <GuideDownload />
 
       <p className="text-center text-slate-700">Demikian dan terima kasih. Jazakumullahu khairan.</p>
     </div>

@@ -1,3 +1,4 @@
+import { GuideDownload } from "@/components/public/guide-download";
 import { Card, PageHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ActionForm, ConfirmButton, SubmitButton, TextField } from "@/components/ui/form";
@@ -64,6 +65,8 @@ export default async function ProfilePage() {
           <SubmitButton variant="secondary">Ubah Kata Sandi</SubmitButton>
         </ActionForm>
       </Card>
+
+      <GuideDownload />
 
       <Card className="border-red-200">
         <h2 className="text-lg font-bold text-red-800">Hapus Akun</h2>
