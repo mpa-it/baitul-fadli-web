@@ -27,10 +27,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   // Yang sudah login tetap di area donatur (menu bawah donatur tidak dimuat ulang):
-  // "/" → /akun, "/keuangan[/id]" → /akun/laporan[/id].
-  if (isLoggedIn && (path === "/" || path === "/keuangan" || path.startsWith("/keuangan/"))) {
+  // "/" → /akun, "/keuangan[/id]" → /akun/laporan[/id], "/cara-berdonasi" → /akun/cara-berdonasi.
+  if (isLoggedIn && (path === "/" || path === "/keuangan" || path.startsWith("/keuangan/") || path === "/cara-berdonasi")) {
     const url = request.nextUrl.clone();
-    url.pathname = path === "/" ? "/akun" : path.replace(/^\/keuangan/, "/akun/laporan");
+    url.pathname = path === "/" ? "/akun" : path === "/cara-berdonasi" ? "/akun/cara-berdonasi" : path.replace(/^\/keuangan/, "/akun/laporan");
     url.search = "";
     return NextResponse.redirect(url);
   }

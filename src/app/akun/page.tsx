@@ -4,6 +4,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PeriodStatusBadge, SubscriptionBadge } from "@/components/ui/badge";
 import { PaymentInfo } from "@/components/public/payment-info";
+import { DonationNotice } from "@/components/public/donation-notice";
 import { ConfirmPaymentForm } from "@/components/donor/confirm-payment";
 import { requireUser } from "@/lib/auth";
 import { getDonorData } from "@/lib/queries/donor";
@@ -54,6 +55,8 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
         </div>
         <ChevronRight className="size-5 text-brand-200" aria-hidden />
       </Link>
+
+      <DonationNotice href="/akun/cara-berdonasi" />
 
       {!subscription ? (
         <Card className="border border-brand-700 bg-brand-50">

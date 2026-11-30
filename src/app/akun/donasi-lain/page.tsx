@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { HandHeart } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +42,9 @@ export default async function VoluntaryDonationPage({ searchParams }: { searchPa
       )}
       <PageHeader title="Shodaqoh / Donasi Lain" description="Berbagi di luar donasi rutin. Tidak terikat tagihan dan bisa kapan saja." />
       <PaymentInfo text={settings.payment_info} />
+      <Link href="/akun/cara-berdonasi" className="inline-block font-semibold text-brand-800 underline underline-offset-4">
+        Lihat QRIS &amp; nomor rekening →
+      </Link>
       <Card>
         {categories?.length ? (
           <VoluntaryDonationForm categories={categories} />

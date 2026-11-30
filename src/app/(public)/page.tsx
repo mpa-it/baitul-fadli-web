@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DonationNotice } from "@/components/public/donation-notice";
 import { ArrowDownCircle, ArrowUpCircle, BellRing, ChevronRight, HandHeart, ShieldCheck, Wallet } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
 import { formatDate, formatRupiah } from "@/lib/format";
@@ -55,6 +56,8 @@ export default async function PublicDashboard() {
           </div>
         )}
       </section>
+
+      <DonationNotice href="/cara-berdonasi" />
 
       {/* Ajakan jadi donatur */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
