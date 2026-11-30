@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { subscriptionSchema, transactionSchema, confirmPaymentSchema, openingBalanceSchema, registerSchema, eventSchema } from "../src/lib/validation";
 import { nextDueDate } from "../src/lib/schedule";
 import { programStarted } from "../src/lib/donation-info";
-import { formatPeriodKey } from "../src/lib/format";
+import { formatPeriodKey, formatRupiah } from "../src/lib/format";
 
 describe("subscriptionSchema", () => {
   it("menerima donasi bulanan tanpa field hari (field tidak dikirim)", () => {
@@ -161,5 +161,14 @@ describe("openingBalanceSchema", () => {
     expect(openingBalanceSchema.safeParse({ account: "bsi", amount: "5.000.000" }).data?.amount).toBe(5000000);
     expect(openingBalanceSchema.safeParse({ account: "bsi", amount: "" }).data?.amount).toBe(0);
     expect(openingBalanceSchema.safeParse({ account: "bsi", amount: "-999999999999" }).success).toBe(false);
+  });
+});
+
+describe("formatRupiah", () => {
+  it("angka negatif memakai tanda minus Unicode agar tidak terpecah baris", () => {
+    const x = formatRupiah(-6436900);
+    expect(x.startsWith("−")).toBe(true);
+    expect(x.replace(/\s/g, " ")).toContain("Rp 6.436.900");
+    expect(formatRupiah(1500000).replace(/\s/g, " ")).toBe("Rp 1.500.000");
   });
 });

@@ -1,16 +1,48 @@
 import { ArrowDownCircle, ArrowUpCircle, Landmark, Wallet } from "lucide-react";
-import { StatCard } from "@/components/ui/card";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 import { formatRupiah } from "@/lib/format";
 import type { Breakdown, ReportRow } from "@/lib/queries/public";
 
+type SummaryRow = { label: string; value: number | string | null; icon: ReactNode; tone: "neutral" | "success" | "danger" | "brand" };
+
+const ROW_STYLE: Record<SummaryRow["tone"], { box: string; label: string; value: string }> = {
+  neutral: { box: "border-slate-200 bg-white", label: "text-slate-600", value: "text-slate-900" },
+  success: { box: "border-slate-200 bg-white", label: "text-slate-600", value: "text-emerald-700" },
+  danger: { box: "border-slate-200 bg-white", label: "text-slate-600", value: "text-red-700" },
+  brand: { box: "border-brand-800 bg-brand-900", label: "text-brand-100", value: "text-white" },
+};
+
+/**
+ * Ringkasan 4 angka laporan: tiap angka mendapat BARIS SENDIRI selebar penuh,
+ * sehingga angka panjang (atau negatif) tidak pernah terpotong/menumpuk.
+ */
 export function ReportSummary({ report }: { report: Pick<ReportRow, "opening_balance" | "total_income" | "total_expense" | "closing_balance"> }) {
+  const rows: SummaryRow[] = [
+    { label: "Saldo Awal", value: report.opening_balance, icon: <Landmark className="size-5" />, tone: "neutral" },
+    { label: "Pemasukan", value: report.total_income, icon: <ArrowDownCircle className="size-5" />, tone: "success" },
+    { label: "Pengeluaran", value: report.total_expense, icon: <ArrowUpCircle className="size-5" />, tone: "danger" },
+    { label: "Saldo Akhir", value: report.closing_balance, icon: <Wallet className="size-5" />, tone: "brand" },
+  ];
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-      <StatCard label="Saldo Awal" value={formatRupiah(report.opening_balance)} icon={<Landmark className="size-4" />} />
-      <StatCard label="Pemasukan" value={formatRupiah(report.total_income)} tone="success" icon={<ArrowDownCircle className="size-4" />} />
-      <StatCard label="Pengeluaran" value={formatRupiah(report.total_expense)} tone="danger" icon={<ArrowUpCircle className="size-4" />} />
-      <StatCard label="Saldo Akhir" value={formatRupiah(report.closing_balance)} tone="brand" icon={<Wallet className="size-4" />} />
-    </div>
+    <dl className="space-y-3" aria-label="Ringkasan keuangan">
+      {rows.map((r) => {
+        const st = ROW_STYLE[r.tone];
+        return (
+          <div
+            key={r.label}
+            data-summary-row
+            className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border px-4 py-4 shadow-sm", st.box)}
+          >
+            <dt className={cn("flex items-center gap-2 font-semibold", st.label)}>
+              {r.icon}
+              {r.label}
+            </dt>
+            <dd className={cn("ml-auto text-2xl font-extrabold whitespace-nowrap tabular-nums", st.value)}>{formatRupiah(r.value)}</dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 

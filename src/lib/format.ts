@@ -8,7 +8,8 @@ const rupiahFmt = new Intl.NumberFormat("id-ID", {
 
 export function formatRupiah(value: number | string | null | undefined): string {
   const n = typeof value === "string" ? Number(value) : (value ?? 0);
-  return rupiahFmt.format(Number.isFinite(n) ? n : 0);
+  // Tanda minus Unicode (−) tidak boleh dipecah baris, tidak seperti tanda hubung (-).
+  return rupiahFmt.format(Number.isFinite(n) ? n : 0).replace(/^-/, "\u2212");
 }
 
 /** Parse "YYYY-MM-DD" sebagai tanggal lokal (tanpa geser zona waktu). */
