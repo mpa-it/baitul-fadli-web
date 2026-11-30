@@ -20,6 +20,8 @@ import {
 import { periodStatusSchema, voluntaryStatusSchema } from "@/lib/validation";
 import { PERIOD_STATUS } from "@/lib/format";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { DONATION_INFO, programStarted } from "@/lib/donation-info";
+import { jakartaToday } from "@/lib/schedule";
 import { readablePassword } from "@/lib/crypto";
 import { sendTelegramMessage } from "@/lib/telegram";
 import { purgeAccount } from "@/lib/account-deletion";
@@ -86,6 +88,8 @@ export async function setUserRoleAction(_: ActionState, formData: FormData): Pro
 export async function generatePeriodsAction(): Promise<ActionState> {
   if (!(await getAdminOrNull())) return FORBIDDEN;
   const supabase = await createClient();
+  if (!programStarted(jakartaToday(), process.env.DONATION_START_DATE || undefined))
+    return failure(`Program donasi rutin dimulai ${DONATION_INFO.startLabel}. Tagihan belum dibuat.`);
   const { data, error } = await supabase.rpc("generate_donation_periods", {});
   if (error) return failure(dbErrorMessage(error));
   revalidatePath("/admin", "layout");
@@ -98,6 +102,7 @@ export async function runRemindersNowAction(): Promise<ActionState> {
   try {
     const r = await runDailyReminders({ force: true });
     revalidatePath("/admin", "layout");
+    if (r.beforeStart) return success(`Program donasi rutin dimulai ${DONATION_INFO.startLabel}. Tagihan dan pengingat belum dibuat.`);
     return success(
       `Selesai. Tagihan baru: ${r.generated}. Pengingat terkirim: ${r.sent}, gagal: ${r.failed}, dilewati: ${r.skipped}.`,
     );

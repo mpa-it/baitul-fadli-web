@@ -2,7 +2,8 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { escapeHtml, sendTelegramMessage } from "@/lib/telegram";
 import { formatDate, formatPeriodKey, formatRupiah } from "@/lib/format";
-import { jakartaHour } from "@/lib/schedule";
+import { jakartaHour, jakartaToday } from "@/lib/schedule";
+import { programStarted } from "@/lib/donation-info";
 import { publicEnv } from "@/lib/env";
 import { serverEnv } from "@/lib/server-env";
 
@@ -59,6 +60,8 @@ export type ReminderRunResult = {
   skipped: number;
   sendingWindow: boolean;
   weeklyDraftId: string | null;
+  /** true bila program donasi rutin belum dimulai (tagihan & pengingat belum dibuat). */
+  beforeStart: boolean;
 };
 
 /**
@@ -75,17 +78,27 @@ export async function runDailyReminders(opts: { force?: boolean } = {}): Promise
     skipped: 0,
     sendingWindow: true,
     weeklyDraftId: null,
+    beforeStart: false,
   };
 
-  const { data: generated, error: genError } = await supabase.rpc("generate_donation_periods", {});
-  if (genError) throw new Error(`generate_donation_periods: ${genError.message}`);
-  result.generated = generated ?? 0;
+  // Sebelum tanggal mulai program: jangan buat tagihan/pengingat (laporan pekanan tetap berjalan).
+  result.beforeStart = !programStarted(jakartaToday(), process.env.DONATION_START_DATE || undefined);
+  if (!result.beforeStart) {
+    const { data: generated, error: genError } = await supabase.rpc("generate_donation_periods", {});
+    if (genError) throw new Error(`generate_donation_periods: ${genError.message}`);
+    result.generated = generated ?? 0;
+  }
 
   // Draf laporan pekan lalu (Jumat–Kamis) dibuat otomatis; admin tinggal memeriksa & mempublikasikan.
   const { data: draftId, error: draftError } = await supabase.rpc("create_weekly_report_draft", {});
   if (draftError) console.error("create_weekly_report_draft", draftError.message);
   result.weeklyDraftId = draftId ?? null;
   if (draftId) await notifyAdminsWeeklyDraft(supabase, draftId);
+
+  if (result.beforeStart) {
+    result.sendingWindow = false;
+    return result;
+  }
 
   // Jangan kirim pesan di luar jam wajar (06.00–21.00 WIB).
   const hour = jakartaHour();

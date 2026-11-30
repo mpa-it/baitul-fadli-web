@@ -13,7 +13,7 @@ export function DonationNotice({ href }: { href: string }) {
         <QrCode className="size-6" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <h2 className="font-bold text-slate-900">Donasi rutin dimulai Bulan {D.startLabel}</h2>
+        <h2 className="font-bold text-slate-900">Donasi rutin dimulai {D.startLabel}</h2>
         <p className="text-sm text-slate-600">Donasi {D.window}. Lewat QRIS, transfer BSI, atau diambil tunai.</p>
         <p className="mt-1 text-sm font-semibold text-brand-800">Lihat cara berdonasi</p>
       </div>

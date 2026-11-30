@@ -3,6 +3,8 @@ import { SubscriptionBadge } from "@/components/ui/badge";
 import { ActionForm, ConfirmButton } from "@/components/ui/form";
 import { SubscriptionForm } from "@/components/donor/subscription-form";
 import { requireUser } from "@/lib/auth";
+import { DONATION_INFO, programStarted } from "@/lib/donation-info";
+import { jakartaToday } from "@/lib/schedule";
 import { getDonorData } from "@/lib/queries/donor";
 import { setSubscriptionStatusAction } from "@/lib/actions/donor";
 
@@ -19,6 +21,11 @@ export default async function DonationSettingsPage({ searchParams }: { searchPar
         <div role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-base text-emerald-900">
           Akun Anda berhasil dibuat. Silakan atur nominal dan jadwal donasi di bawah ini.
         </div>
+      )}
+      {!programStarted(jakartaToday()) && (
+        <p role="note" className="rounded-xl border border-sky-300 bg-sky-50 p-4 text-sky-900">
+          Program donasi rutin dimulai <b>{DONATION_INFO.startLabel}</b>. Tagihan dan pengingat pertama akan dikirim mulai tanggal tersebut.
+        </p>
       )}
       <PageHeader
         title={subscription ? "Pengaturan Donasi Rutin" : "Daftar Donatur Tetap"}

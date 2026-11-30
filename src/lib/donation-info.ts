@@ -1,7 +1,8 @@
 /** Informasi cara berdonasi dari takmir. Ubah di sini bila nomor/jadwal berubah. */
 export const DONATION_INFO = {
-  /** Bulan dimulainya program donasi rutin (sesuai pengumuman takmir). */
-  startLabel: "Desember 27",
+  /** Tanggal mulai program donasi rutin (sesuai pengumuman takmir). */
+  startLabel: "1 Desember 2026",
+  startDate: "2026-12-01",
   window: "tanggal 01 – 10 setiap bulan",
   qrisImage: "/images/qris-mbf.jpg",
   qrisTitle: "Infaq Shodaqoh Operasional",
@@ -13,4 +14,9 @@ export const DONATION_INFO = {
 export function confirmWhatsappUrl(): string {
   const digits = DONATION_INFO.confirmPhone.replace(/\D/g, "").replace(/^0/, "62");
   return `https://wa.me/${digits}`;
+}
+
+/** Apakah program donasi rutin sudah dimulai pada tanggal `today` (YYYY-MM-DD)? */
+export function programStarted(today: string, startDate: string = DONATION_INFO.startDate): boolean {
+  return today >= startDate;
 }

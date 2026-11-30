@@ -25,7 +25,7 @@ export function DonationGuide() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-xl border-l-4 border-l-accent-500 bg-brand-50 p-4">
             <p className="text-sm font-semibold text-slate-600">Program donasi rutin dimulai</p>
-            <p className="text-xl font-extrabold text-brand-900">Bulan {D.startLabel}</p>
+            <p className="text-xl font-extrabold text-brand-900">{D.startLabel}</p>
           </div>
           <div className="rounded-xl border-l-4 border-l-accent-500 bg-brand-50 p-4">
             <p className="text-sm font-semibold text-slate-600">Donasi diharapkan pada</p>
