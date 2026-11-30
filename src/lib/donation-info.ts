@@ -10,7 +10,7 @@ export const DONATION_INFO = {
   window: "tanggal 01 – 10 setiap bulan",
   qrisImage: "/images/qris-mbf.jpg",
   qrisTitle: "Infaq Shodaqoh Operasional",
-  bank: { name: "Bank Syariah Indonesia (BSI)", number: "7326116114", holder: "Masjid Baitul Fadli" },
+  bank: { name: "Bank Syariah Indonesia (BSI)", number: "7326116224", holder: "Masjid Baitul Fadli" },
   cashCollector: "Sdr. Rifqi",
   confirmPhone: "0812 4922 3871",
 } as const;
