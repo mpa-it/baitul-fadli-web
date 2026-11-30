@@ -34,6 +34,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // Tautan pendek yang mudah diketik/diingat untuk Buku Panduan.
+    return [
+      { source: "/panduan.pdf", destination: "/panduan/Panduan-Donatur-MBF.pdf", permanent: false },
+      { source: "/unduh-panduan", destination: "/panduan", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BookOpen } from "lucide-react";
 import { ActionForm, SubmitButton, TextField } from "@/components/ui/form";
 import { PasswordField } from "@/components/ui/password-field";
 import { signInAction } from "@/lib/actions/auth";
@@ -46,6 +47,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Link href="/lupa-password" className="font-semibold text-brand-800 underline underline-offset-4">
             Lupa kata sandi?
           </Link>
+        </p>
+        <p>
+          <a href="/panduan" className="inline-flex items-center gap-1.5 font-semibold text-brand-800 underline underline-offset-4">
+            <BookOpen className="size-4" aria-hidden /> Bingung cara memakainya? Unduh Buku Panduan (PDF)
+          </a>
         </p>
         <p>
           Belum punya akun?{" "}

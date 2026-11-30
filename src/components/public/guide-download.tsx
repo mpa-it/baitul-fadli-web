@@ -10,12 +10,12 @@ export function GuideDownload() {
       <p className="mt-1 text-slate-700">Langkah demi langkah memakai aplikasi, lengkap dengan gambar. Cocok dibaca atau dicetak.</p>
       <a
         href="/panduan/Panduan-Donatur-MBF.pdf"
-        target="_blank"
-        rel="noopener"
+        download="Panduan-Donatur-MBF.pdf"
         className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-700 px-5 font-bold text-white hover:bg-brand-800"
       >
         <Download className="size-5" aria-hidden /> Unduh Panduan (PDF)
       </a>
+      <a href="/panduan" className="mt-3 block font-semibold text-brand-800 underline underline-offset-4">Lihat isi buku panduan</a>
     </section>
   );
 }

@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { PeriodStatusBadge, SubscriptionBadge } from "@/components/ui/badge";
 import { PaymentInfo } from "@/components/public/payment-info";
 import { DonationNotice } from "@/components/public/donation-notice";
+import { GuideCard } from "@/components/public/guide-card";
 import { ConfirmPaymentForm } from "@/components/donor/confirm-payment";
 import { requireUser } from "@/lib/auth";
 import { getDonorData } from "@/lib/queries/donor";
@@ -57,6 +58,7 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
       </Link>
 
       <DonationNotice href="/akun/cara-berdonasi" />
+      <GuideCard href="/akun/panduan" />
 
       {!subscription ? (
         <Card className="border border-brand-700 bg-brand-50">

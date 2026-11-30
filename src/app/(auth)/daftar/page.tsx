@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BookOpen } from "lucide-react";
 import { ActionForm, SubmitButton, TextField } from "@/components/ui/form";
 import { PasswordField } from "@/components/ui/password-field";
 import { signUpAction } from "@/lib/actions/auth";
@@ -39,6 +40,11 @@ export default function RegisterPage() {
         </SubmitButton>
       </ActionForm>
       <p className="mt-6 text-center">
+        <a href="/panduan" className="inline-flex items-center gap-1.5 font-semibold text-brand-800 underline underline-offset-4">
+          <BookOpen className="size-4" aria-hidden /> Unduh Buku Panduan (PDF)
+        </a>
+      </p>
+      <p className="mt-3 text-center">
         Sudah punya akun?{" "}
         <Link href="/masuk" className="font-semibold text-brand-800 underline underline-offset-4">
           Masuk

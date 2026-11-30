@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Info, MapPin, X } from "lucide-react";
+import { BookOpen, Info, MapPin, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const SEEN_KEY = "bf-intro-seen";
@@ -77,6 +77,9 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
             <MapPin className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {info.address}
           </p>
         )}
+        <a href="/panduan" className="flex items-center gap-2 text-sm font-semibold text-brand-800 underline underline-offset-4">
+          <BookOpen className="size-4" aria-hidden /> Unduh Buku Panduan Aplikasi (PDF)
+        </a>
         <form method="dialog" className="pt-1">
           <Button type="submit" className="w-full">
             Lanjutkan
