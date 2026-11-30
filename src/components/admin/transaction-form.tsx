@@ -95,7 +95,7 @@ export function TransactionForm({
           defaultValue={initial?.description}
           maxLength={500}
           required
-          hint={type === "expense" ? "Keterangan pengeluaran tampil rinci di laporan publik." : "Pemasukan hanya tampil sebagai total per kategori di laporan publik (privasi donatur)."}
+          hint="Keterangan hanya terlihat oleh admin. Laporan publik hanya menampilkan ringkasan 4 angka (saldo awal, pemasukan, pengeluaran, saldo akhir)."
         />
         <FileUpload
           name="proof_path"
