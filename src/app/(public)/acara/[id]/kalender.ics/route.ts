@@ -15,7 +15,7 @@ const addDays = (d: string, n: number) => {
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const e = await getPublishedEvent(id);
-  if (!e) return new NextResponse("Acara tidak ditemukan", { status: 404 });
+  if (!e || !e.event_date) return new NextResponse("Acara tidak ditemukan", { status: 404 });
 
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Masjid Baitul Fadli//Acara//ID", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT"];
   lines.push(`UID:${e.id}@baitul-fadli`);

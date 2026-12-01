@@ -5,10 +5,10 @@ import { getPublishedEvents } from "@/lib/queries/events";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const u = (p: string) => `${publicEnv.siteUrl}${p}`;
-  const { upcoming, past } = await getPublishedEvents().catch(() => ({ upcoming: [], past: [] }));
+  const { upcoming, info, past } = await getPublishedEvents().catch(() => ({ upcoming: [], info: [], past: [] }));
   return [
     { url: u("/acara"), changeFrequency: "weekly", priority: 0.9 },
-    ...[...upcoming, ...past].map((e) => ({ url: u(`/acara/${e.id}`), changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...[...upcoming, ...info, ...past].map((e) => ({ url: u(`/acara/${e.id}`), changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: u("/"), changeFrequency: "weekly", priority: 1 },
     { url: u("/panduan"), changeFrequency: "monthly", priority: 0.9 },
     { url: u(GUIDE.pdf), changeFrequency: "monthly", priority: 0.8 },

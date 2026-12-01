@@ -10,6 +10,6 @@ export const metadata: Metadata = {
 };
 
 export default async function PublicEventsPage() {
-  const { upcoming, past } = await getPublishedEvents();
-  return <EventsList upcoming={upcoming} past={past} basePath="/acara" />;
+  const { upcoming, info, past } = await getPublishedEvents();
+  return <EventsList upcoming={upcoming} info={info} past={past} basePath="/acara" />;
 }

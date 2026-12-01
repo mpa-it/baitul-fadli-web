@@ -6,17 +6,20 @@ import type { Database } from "@/lib/database.types";
 
 export type EventRow = Database["public"]["Tables"]["events"]["Row"];
 
-/** Acara terbit, terurut: mendatang (terdekat dulu) lalu yang sudah lewat. */
-export const getPublishedEvents = cache(async (): Promise<{ upcoming: EventRow[]; past: EventRow[] }> => {
+/** Acara terbit: mendatang (terdekat dulu), informasi tanpa tanggal, dan yang sudah lewat. */
+export const getPublishedEvents = cache(async (): Promise<{ upcoming: EventRow[]; info: EventRow[]; past: EventRow[] }> => {
   const today = jakartaToday();
   const sb = createPublicClient();
-  const [{ data: up }, { data: past }] = await Promise.all([
+  const [{ data: up }, { data: past }, { data: info }] = await Promise.all([
     sb.from("events").select("*").eq("is_published", true).gte("event_date", today)
       .order("event_date").order("start_time", { nullsFirst: true }).order("created_at").limit(50),
     sb.from("events").select("*").eq("is_published", true).lt("event_date", today)
       .order("event_date", { ascending: false }).limit(12),
+    // Poster/pengumuman tanpa tanggal (program berjalan, ajakan, dsb.)
+    sb.from("events").select("*").eq("is_published", true).is("event_date", null)
+      .order("created_at", { ascending: false }).limit(30),
   ]);
-  return { upcoming: up ?? [], past: past ?? [] };
+  return { upcoming: up ?? [], info: info ?? [], past: past ?? [] };
 });
 
 export async function getPublishedEvent(id: string): Promise<EventRow | null> {

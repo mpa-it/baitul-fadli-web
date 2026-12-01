@@ -8,7 +8,7 @@ type Ev = {
   id: string;
   title: string;
   description: string;
-  event_date: string;
+  event_date: string | null;
   start_time: string | null;
   end_time: string | null;
   location: string;
@@ -24,7 +24,7 @@ export function EventForm({ initial, imageUrl, today }: { initial?: Ev; imageUrl
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <TextField label="Judul Kegiatan" name="title" defaultValue={initial?.title} maxLength={150} required />
       <div className="grid gap-5 sm:grid-cols-3">
-        <TextField label="Tanggal" name="event_date" type="date" defaultValue={initial?.event_date ?? today} required />
+        <TextField label="Tanggal (kosongkan untuk poster informasi)" name="event_date" type="date" defaultValue={initial ? (initial.event_date ?? "") : today} hint="Tanpa tanggal, poster tampil di bagian Informasi & Program." />
         <TextField label="Jam Mulai" name="start_time" type="time" defaultValue={initial?.start_time?.slice(0, 5) ?? ""} />
         <TextField label="Jam Selesai" name="end_time" type="time" defaultValue={initial?.end_time?.slice(0, 5) ?? ""} />
       </div>

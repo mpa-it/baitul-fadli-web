@@ -29,7 +29,7 @@ function EventList({ rows }: { rows: EventRow[] }) {
             <div className="flex-1">
               <p className="font-bold">{e.title}</p>
               <p className="text-sm text-slate-600">
-                {formatDate(e.event_date, { weekday: true })} {eventTimeLabel(e) && `· ${eventTimeLabel(e)}`} {e.location && `· ${e.location}`}
+                {e.event_date ? formatDate(e.event_date, { weekday: true }) : "Tanpa tanggal"} {eventTimeLabel(e) && `· ${eventTimeLabel(e)}`} {e.location && `· ${e.location}`}
               </p>
               {e.category && <p className="mt-0.5 text-sm font-semibold text-brand-800">{e.category}</p>}
             </div>
@@ -48,9 +48,10 @@ export default async function EventsAdminPage({ searchParams }: { searchParams: 
   const sp = await searchParams;
   const supabase = await createClient();
   const today = jakartaToday();
-  const [{ data: upcoming }, { data: past }] = await Promise.all([
+  const [{ data: upcoming }, { data: past }, { data: info }] = await Promise.all([
     supabase.from("events").select("*").gte("event_date", today).order("event_date").limit(100),
     supabase.from("events").select("*").lt("event_date", today).order("event_date", { ascending: false }).limit(30),
+    supabase.from("events").select("*").is("event_date", null).order("created_at", { ascending: false }).limit(50),
   ]);
 
   return (
@@ -67,6 +68,12 @@ export default async function EventsAdminPage({ searchParams }: { searchParams: 
       />
       <h2 className="text-lg font-bold">Akan Datang</h2>
       {upcoming?.length ? <EventList rows={upcoming} /> : <EmptyState title="Belum ada acara mendatang" />}
+      {!!info?.length && (
+        <>
+          <h2 className="pt-4 text-lg font-bold">Informasi & Program (tanpa tanggal)</h2>
+          <EventList rows={info} />
+        </>
+      )}
       <h2 className="pt-4 text-lg font-bold text-slate-700">Sudah Lewat</h2>
       {past?.length ? <EventList rows={past} /> : <p className="text-slate-600">Belum ada.</p>}
     </div>

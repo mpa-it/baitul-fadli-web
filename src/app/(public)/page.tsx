@@ -12,7 +12,7 @@ import { InstallPrompt } from "@/components/pwa/install-prompt";
 export const revalidate = 60;
 
 export default async function PublicDashboard() {
-  const [settings, reports, { upcoming: upcomingEvents }] = await Promise.all([getSiteSettings(), getPublishedReports(), getPublishedEvents()]);
+  const [settings, reports, { upcoming, info }] = await Promise.all([getSiteSettings(), getPublishedReports(), getPublishedEvents()]);
   const latest = reports[0];
 
   return (
@@ -60,7 +60,7 @@ export default async function PublicDashboard() {
         )}
       </section>
 
-      <UpcomingEvents events={upcomingEvents} basePath="/acara" />
+      <UpcomingEvents events={[...upcoming, ...info]} basePath="/acara" />
 
       <DonationNotice href="/cara-berdonasi" />
       <GuideCard href="/panduan" />

@@ -179,7 +179,7 @@ export const eventSchema = z
   .object({
     title: z.string().trim().min(3, "Judul minimal 3 karakter.").max(150),
     description: z.string().trim().max(5000).default(""),
-    event_date: dateSchema,
+    event_date: z.preprocess(emptyToNull, dateSchema.nullable()),
     start_time: timeSchema,
     end_time: timeSchema,
     location: z.string().trim().max(200).default(""),
@@ -191,6 +191,10 @@ export const eventSchema = z
   .refine((d) => !d.start_time || !d.end_time || d.end_time >= d.start_time, {
     path: ["end_time"],
     message: "Jam selesai harus setelah jam mulai.",
+  })
+  .refine((d) => d.event_date || (!d.start_time && !d.end_time), {
+    path: ["start_time"],
+    message: "Jam hanya bisa diisi bila tanggal diisi. Gunakan Keterangan Waktu untuk informasi tanpa tanggal.",
   });
 
 export const programSchema = z.object({

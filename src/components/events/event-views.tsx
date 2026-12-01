@@ -30,12 +30,17 @@ export function EventCard({ event: e, basePath }: { event: EventRow; basePath: s
       <div className="min-w-0 flex-1 py-0.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {e.event_date === today && <Badge tone="warning">Hari ini</Badge>}
+          {!e.event_date && <Badge tone="success">Informasi</Badge>}
           {e.category && <Badge tone="info">{e.category}</Badge>}
         </div>
         <p className="mt-1 font-bold leading-snug text-slate-900">{e.title}</p>
-        <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-700">
-          <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {formatDate(e.event_date, { weekday: true })}
-        </p>
+        {e.event_date ? (
+          <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-700">
+            <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {formatDate(e.event_date, { weekday: true })}
+          </p>
+        ) : (
+          !time && e.description && <p className="mt-1 line-clamp-2 text-sm text-slate-700">{e.description.replace(/\s+/g, " ")}</p>
+        )}
         {time && (
           <p className="mt-0.5 flex items-start gap-1.5 text-sm text-slate-700">
             <Clock className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {time}
@@ -47,7 +52,7 @@ export function EventCard({ event: e, basePath }: { event: EventRow; basePath: s
 }
 
 /** Halaman daftar acara (publik & donatur). */
-export function EventsList({ upcoming, past, basePath }: { upcoming: EventRow[]; past: EventRow[]; basePath: string }) {
+export function EventsList({ upcoming, info = [], past, basePath }: { upcoming: EventRow[]; info?: EventRow[]; past: EventRow[]; basePath: string }) {
   return (
     <div className="space-y-6">
       <PageHeader title="Acara & Kegiatan" description="Kajian, rapat, dan kegiatan Masjid Baitul Fadli. Terbuka untuk seluruh jamaah." />
@@ -59,6 +64,12 @@ export function EventsList({ upcoming, past, basePath }: { upcoming: EventRow[];
           <EmptyState title="Belum ada acara mendatang" description="Pantau halaman ini untuk kegiatan masjid berikutnya." />
         )}
       </section>
+      {info.length > 0 && (
+        <section aria-labelledby="informasi" className="space-y-3">
+          <h2 id="informasi" className="text-lg font-bold text-slate-900">Informasi & Program</h2>
+          <ul className="space-y-3">{info.map((e) => <li key={e.id}><EventCard event={e} basePath={basePath} /></li>)}</ul>
+        </section>
+      )}
       {past.length > 0 && (
         <section aria-labelledby="lewat" className="space-y-3">
           <h2 id="lewat" className="text-lg font-bold text-slate-700">Sudah Lewat</h2>
@@ -76,7 +87,7 @@ export function UpcomingEvents({ events, basePath }: { events: EventRow[]; baseP
     <section aria-labelledby="acara-dekat" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <h2 id="acara-dekat" className="flex items-center gap-2 text-lg font-bold text-slate-900">
-          <CalendarDays className="size-5 text-accent-700" aria-hidden /> Acara Mendatang
+          <CalendarDays className="size-5 text-accent-700" aria-hidden /> {events.some((x) => x.event_date) ? "Acara Mendatang" : "Informasi & Program"}
         </h2>
         <Link href={basePath} className="text-sm font-semibold text-brand-800 underline underline-offset-4">Semua acara</Link>
       </div>
@@ -90,7 +101,8 @@ export function EventDetail({ event: e, basePath }: { event: EventRow; basePath:
   const poster = publicMediaUrl(e.image_path);
   const time = eventTimeLabel(e);
   const url = `${publicEnv.siteUrl}/acara/${e.id}`;
-  const share = `${e.title}\n${formatDate(e.event_date, { weekday: true })}${time ? `, ${time}` : ""}\n${url}`;
+  const when = [e.event_date && formatDate(e.event_date, { weekday: true }), time].filter(Boolean).join(", ");
+  const share = `${e.title}\n${when ? `${when}\n` : ""}${url}`;
   return (
     <article className="space-y-5">
       <Link href={basePath} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-brand-800">
@@ -108,11 +120,13 @@ export function EventDetail({ event: e, basePath }: { event: EventRow; basePath:
         </a>
       )}
 
-      <ul className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <li className="flex gap-3">
-          <CalendarDays className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
-          <div><p className="text-sm text-slate-500">Tanggal</p><p className="font-bold">{formatDate(e.event_date, { weekday: true })}</p></div>
-        </li>
+      {(e.event_date || time || e.location) && <ul className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        {e.event_date && (
+          <li className="flex gap-3">
+            <CalendarDays className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+            <div><p className="text-sm text-slate-500">Tanggal</p><p className="font-bold">{formatDate(e.event_date, { weekday: true })}</p></div>
+          </li>
+        )}
         {time && (
           <li className="flex gap-3">
             <Clock className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
@@ -125,7 +139,7 @@ export function EventDetail({ event: e, basePath }: { event: EventRow; basePath:
             <div><p className="text-sm text-slate-500">Tempat</p><p className="font-bold">{e.location}</p></div>
           </li>
         )}
-      </ul>
+      </ul>}
 
       {e.description && (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -143,12 +157,14 @@ export function EventDetail({ event: e, basePath }: { event: EventRow; basePath:
         >
           <MessageCircle className="size-5" aria-hidden /> Bagikan via WhatsApp
         </a>
-        <a
-          href={`/acara/${e.id}/kalender.ics`}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50"
-        >
-          <CalendarPlus className="size-4" aria-hidden /> Tambah ke kalender
-        </a>
+        {e.event_date && (
+          <a
+            href={`/acara/${e.id}/kalender.ics`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50"
+          >
+            <CalendarPlus className="size-4" aria-hidden /> Tambah ke kalender
+          </a>
+        )}
         <CopyButton text={url} label="Salin tautan" />
         {poster && (
           <a href={poster} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50">

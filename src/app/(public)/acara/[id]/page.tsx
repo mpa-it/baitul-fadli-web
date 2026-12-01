@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const e = await getPublishedEvent(id);
   if (!e) return { title: "Acara tidak ditemukan" };
   const poster = publicMediaUrl(e.image_path);
-  const when = `${formatDate(e.event_date, { weekday: true })}${eventTimeLabel(e) ? `, ${eventTimeLabel(e)}` : ""}`;
-  const description = `${when}. ${e.location}`.trim();
+  const when = [e.event_date && formatDate(e.event_date, { weekday: true }), eventTimeLabel(e)].filter(Boolean).join(", ");
+  const description = (when ? `${when}. ${e.location}` : e.description.replace(/\s+/g, " ").slice(0, 160) || e.location).trim();
   return {
     title: e.title,
     description,
