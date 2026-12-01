@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, CalendarPlus, Clock, ExternalLink, MapPin, MessageCircle } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock, ExternalLink, MapPin, MessageCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/public/copy-button";
 import { EmptyState, PageHeader } from "@/components/ui/card";
@@ -96,7 +96,7 @@ export function UpcomingEvents({ events, basePath }: { events: EventRow[]; baseP
   );
 }
 
-/** Detail acara: poster, waktu, tempat, deskripsi, bagikan & kalender. */
+/** Detail acara: poster, waktu, tempat, deskripsi, bagikan. */
 export function EventDetail({ event: e, basePath }: { event: EventRow; basePath: string }) {
   const poster = publicMediaUrl(e.image_path);
   const time = eventTimeLabel(e);
@@ -157,14 +157,6 @@ export function EventDetail({ event: e, basePath }: { event: EventRow; basePath:
         >
           <MessageCircle className="size-5" aria-hidden /> Bagikan via WhatsApp
         </a>
-        {e.event_date && (
-          <a
-            href={`/acara/${e.id}/kalender.ics`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50"
-          >
-            <CalendarPlus className="size-4" aria-hidden /> Tambah ke kalender
-          </a>
-        )}
         <CopyButton text={url} label="Salin tautan" />
         {poster && (
           <a href={poster} target="_blank" rel="noopener" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50">

@@ -1,5 +1,6 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { eventTimeLabel } from "@/lib/queries/events";
 import { escapeHtml, sendTelegramMessage } from "@/lib/telegram";
 import { formatDate, formatPeriodKey, formatRupiah } from "@/lib/format";
 import { jakartaHour, jakartaToday } from "@/lib/schedule";
@@ -348,5 +349,38 @@ export async function notifyDonorVoluntaryVerified(donationId: string) {
     );
   } catch (e) {
     console.error("notifyDonorVoluntaryVerified", e);
+  }
+}
+
+/** Notifikasi singkat acara/informasi baru ke semua akun yang menautkan Telegram. */
+export async function notifyEventPublished(eventId: string) {
+  if (!serverEnv.telegramConfigured()) return;
+  try {
+    const supabase = createServiceClient();
+    const { data: e } = await supabase
+      .from("events")
+      .select("id, title, event_date, start_time, end_time, time_text, location, category, is_published")
+      .eq("id", eventId)
+      .maybeSingle();
+    if (!e || !e.is_published) return;
+    const { data: links } = await supabase.from("telegram_links").select("user_id, chat_id");
+    if (!links?.length) return;
+    const time = eventTimeLabel(e);
+    const text = [
+      e.event_date ? "📢 <b>Acara baru</b>" : "📢 <b>Informasi baru</b>",
+      `<b>${escapeHtml(e.title)}</b>`,
+      e.event_date ? `📅 ${escapeHtml(formatDate(e.event_date, { weekday: true }))}${time ? `, ${escapeHtml(time)}` : ""}` : time ? `🕒 ${escapeHtml(time)}` : null,
+      e.location ? `📍 ${escapeHtml(e.location)}` : null,
+    ].filter((l) => l !== null).join("\n");
+    const url = `${publicEnv.siteUrl}/acara/${e.id}`;
+    const startedAt = Date.now();
+    for (const l of links) {
+      if (Date.now() - startedAt > 50_000) break;
+      const r = await sendTelegramMessage(l.chat_id, text, { buttonText: "Lihat Detail", buttonUrl: url });
+      if (!r.ok && r.blocked) await handleBlocked(supabase, l.user_id);
+      await new Promise((res) => setTimeout(res, 60));
+    }
+  } catch (err) {
+    console.error("notifyEventPublished", err);
   }
 }

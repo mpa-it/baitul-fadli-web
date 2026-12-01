@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +14,7 @@ import {
   validationFailure,
   type ActionState,
 } from "@/lib/action-state";
+import { notifyEventPublished } from "@/lib/notifications";
 import { eventSchema, programSchema, settingsSchema } from "@/lib/validation";
 
 const FORBIDDEN = failure("Anda tidak memiliki akses admin.");
@@ -25,18 +27,27 @@ export async function saveEventAction(_: ActionState, formData: FormData): Promi
   if (!parsed.success) return validationFailure(parsed.error);
   const supabase = await createClient();
   const id = formData.get("id");
+  const wantsNotify = formData.get("notify_telegram") === "on" && parsed.data.is_published;
+  let notifyId: string | null = null;
   if (id) {
     const idOk = idSchema.safeParse(id);
     if (!idOk.success) return failure("ID tidak valid.");
-    const { data: old } = await supabase.from("events").select("image_path").eq("id", idOk.data).maybeSingle();
+    const { data: old } = await supabase.from("events").select("image_path, is_published").eq("id", idOk.data).maybeSingle();
     const { error } = await supabase.from("events").update(parsed.data).eq("id", idOk.data);
     if (error) return failure(dbErrorMessage(error));
     if (old?.image_path && !old.image_path.startsWith("/") && old.image_path !== parsed.data.image_path) {
       await supabase.storage.from("public-media").remove([old.image_path]);
     }
+    // Acara yang sudah terbit tidak diumumkan ulang; hanya draf yang baru diterbitkan.
+    if (wantsNotify && old && !old.is_published) notifyId = idOk.data;
   } else {
-    const { error } = await supabase.from("events").insert(parsed.data);
+    const { data: created, error } = await supabase.from("events").insert(parsed.data).select("id").single();
     if (error) return failure(dbErrorMessage(error));
+    if (wantsNotify) notifyId = created.id;
+  }
+  if (notifyId) {
+    const nid = notifyId;
+    after(() => notifyEventPublished(nid));
   }
   revalidatePath("/admin/agenda");
   revalidatePath("/", "layout");

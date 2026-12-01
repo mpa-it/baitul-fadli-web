@@ -49,6 +49,12 @@ export function EventForm({ initial, imageUrl, today }: { initial?: Ev; imageUrl
         label="Tampilkan di aplikasi (publikasikan)"
         hint="Hilangkan centang untuk menyimpan sebagai draf."
       />
+      <CheckboxField
+        name="notify_telegram"
+        defaultChecked={!initial}
+        label="Kirim notifikasi singkat ke Telegram jamaah"
+        hint="Terkirim sekali, ke semua akun yang sudah menautkan Telegram, saat acara/informasi ini diterbitkan. Mengedit acara yang sudah terbit tidak mengirim ulang."
+      />
       <SubmitButton size="lg" pendingText="Menyimpan…">
         Simpan Acara
       </SubmitButton>
