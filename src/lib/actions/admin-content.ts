@@ -23,7 +23,9 @@ const idSchema = z.uuid();
 // ---------------- Agenda ----------------
 export async function saveEventAction(_: ActionState, formData: FormData): Promise<ActionState> {
   if (!(await getAdminOrNull())) return FORBIDDEN;
-  const parsed = eventSchema.safeParse(formObject(formData));
+  // Tombol "Simpan Draf" / "Terbitkan" menentukan status; acara baru tidak pernah terbit tanpa disengaja.
+  const intent = formData.get("intent") === "publish" ? "publish" : "draft";
+  const parsed = eventSchema.safeParse({ ...formObject(formData), is_published: intent === "publish" ? "true" : "false" });
   if (!parsed.success) return validationFailure(parsed.error);
   const supabase = await createClient();
   const id = formData.get("id");
@@ -53,7 +55,7 @@ export async function saveEventAction(_: ActionState, formData: FormData): Promi
   revalidatePath("/", "layout");
   revalidatePath("/acara", "layout");
   revalidatePath("/akun", "layout");
-  redirect("/admin/agenda?saved=1");
+  redirect(`/admin/agenda?${parsed.data.is_published ? (notifyId ? "published=1" : "saved=1") : "draft=1"}`);
 }
 
 export async function deleteEventAction(_: ActionState, formData: FormData): Promise<ActionState> {

@@ -26,7 +26,13 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
       </Link>
       <PageHeader
         title="Ubah Acara"
-        action={ev.is_published ? <a href={`/acara/${ev.id}`} target="_blank" rel="noopener" className="font-semibold text-brand-800 underline underline-offset-4">Lihat di aplikasi</a> : undefined}
+        action={
+          ev.is_published ? (
+            <a href={`/acara/${ev.id}`} target="_blank" rel="noopener" className="font-semibold text-brand-800 underline underline-offset-4">Lihat di aplikasi</a>
+          ) : (
+            <Link href={`/admin/agenda/${ev.id}/pratinjau`} className="font-semibold text-brand-800 underline underline-offset-4">Pratinjau draf</Link>
+          )
+        }
       />
       <Card>
         <EventForm initial={ev} imageUrl={publicMediaUrl(ev.image_path)} today={jakartaToday()} />

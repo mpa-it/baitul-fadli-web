@@ -97,7 +97,7 @@ export function UpcomingEvents({ events, basePath }: { events: EventRow[]; baseP
 }
 
 /** Detail acara: poster, waktu, tempat, deskripsi, bagikan. */
-export function EventDetail({ event: e, basePath }: { event: EventRow; basePath: string }) {
+export function EventDetail({ event: e, basePath, preview = false, backLabel = "Semua acara" }: { event: EventRow; basePath: string; preview?: boolean; backLabel?: string }) {
   const poster = publicMediaUrl(e.image_path);
   const time = eventTimeLabel(e);
   const url = `${publicEnv.siteUrl}/acara/${e.id}`;
@@ -106,7 +106,7 @@ export function EventDetail({ event: e, basePath }: { event: EventRow; basePath:
   return (
     <article className="space-y-5">
       <Link href={basePath} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-brand-800">
-        <ArrowLeft className="size-4" aria-hidden /> Semua acara
+        <ArrowLeft className="size-4" aria-hidden /> {backLabel}
       </Link>
       <header>
         {e.category && <Badge tone="info">{e.category}</Badge>}
@@ -148,7 +148,7 @@ export function EventDetail({ event: e, basePath }: { event: EventRow; basePath:
         </section>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      {!preview && <div className="flex flex-wrap gap-2">
         <a
           href={`https://wa.me/?text=${encodeURIComponent(share)}`}
           target="_blank"
@@ -163,7 +163,7 @@ export function EventDetail({ event: e, basePath }: { event: EventRow; basePath:
             <ExternalLink className="size-4" aria-hidden /> Poster penuh
           </a>
         )}
-      </div>
+      </div>}
     </article>
   );
 }

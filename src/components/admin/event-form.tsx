@@ -43,21 +43,31 @@ export function EventForm({ initial, imageUrl, today }: { initial?: Ev; imageUrl
         previewUrl={imageUrl}
         hint="Unggah poster/undangan. Gambar diperkecil otomatis agar ringan dibuka."
       />
-      <CheckboxField
-        name="is_published"
-        defaultChecked={initial?.is_published ?? true}
-        label="Tampilkan di aplikasi (publikasikan)"
-        hint="Hilangkan centang untuk menyimpan sebagai draf."
-      />
-      <CheckboxField
-        name="notify_telegram"
-        defaultChecked={!initial}
-        label="Kirim notifikasi singkat ke Telegram jamaah"
-        hint="Terkirim sekali, ke semua akun yang sudah menautkan Telegram, saat acara/informasi ini diterbitkan. Mengedit acara yang sudah terbit tidak mengirim ulang."
-      />
-      <SubmitButton size="lg" pendingText="Menyimpan…">
-        Simpan Acara
-      </SubmitButton>
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+        <p className="text-sm font-semibold text-slate-800">
+          Status saat ini: {initial?.is_published ? <span className="text-emerald-800">Terbit (terlihat jamaah)</span> : <span className="text-amber-800">Draf (hanya admin yang melihat)</span>}
+        </p>
+        <CheckboxField
+          name="notify_telegram"
+          defaultChecked
+          label="Kirim notifikasi singkat ke Telegram saat diterbitkan"
+          hint="Terkirim sekali ke semua akun yang menautkan Telegram, hanya ketika acara ini berpindah dari draf ke terbit."
+        />
+        <div className="flex flex-wrap gap-3">
+          {initial?.is_published ? (
+            <>
+              <SubmitButton size="lg" name="intent" value="publish" pendingText="Menyimpan…">Simpan Perubahan</SubmitButton>
+              <SubmitButton size="lg" variant="secondary" name="intent" value="draft" pendingText="Menyimpan…">Tarik Jadi Draf</SubmitButton>
+            </>
+          ) : (
+            <>
+              <SubmitButton size="lg" variant="secondary" name="intent" value="draft" pendingText="Menyimpan…">Simpan Draf</SubmitButton>
+              <SubmitButton size="lg" name="intent" value="publish" pendingText="Menerbitkan…">Terbitkan Sekarang</SubmitButton>
+            </>
+          )}
+        </div>
+        {!initial?.is_published && <p className="text-sm text-slate-600">Simpan sebagai draf dulu, periksa lewat Pratinjau, lalu terbitkan.</p>}
+      </div>
     </ActionForm>
   );
 }

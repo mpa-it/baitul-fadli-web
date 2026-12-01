@@ -33,7 +33,7 @@ function EventList({ rows }: { rows: EventRow[] }) {
               </p>
               {e.category && <p className="mt-0.5 text-sm font-semibold text-brand-800">{e.category}</p>}
             </div>
-            <Badge tone={e.is_published ? "success" : "neutral"}>{e.is_published ? "Terbit" : "Draf"}</Badge>
+            <Badge tone={e.is_published ? "success" : "warning"}>{e.is_published ? "Terbit" : "Draf"}</Badge>
           </Link>
         </li>
       ))}
@@ -48,11 +48,16 @@ export default async function EventsAdminPage({ searchParams }: { searchParams: 
   const sp = await searchParams;
   const supabase = await createClient();
   const today = jakartaToday();
-  const [{ data: upcoming }, { data: past }, { data: info }] = await Promise.all([
+  const [{ data: upcomingAll }, { data: pastAll }, { data: infoAll }] = await Promise.all([
     supabase.from("events").select("*").gte("event_date", today).order("event_date").limit(100),
     supabase.from("events").select("*").lt("event_date", today).order("event_date", { ascending: false }).limit(30),
     supabase.from("events").select("*").is("event_date", null).order("created_at", { ascending: false }).limit(50),
   ]);
+
+  const drafts = [...(upcomingAll ?? []), ...(infoAll ?? []), ...(pastAll ?? [])].filter((e) => !e.is_published);
+  const upcoming = upcomingAll?.filter((e) => e.is_published);
+  const info = infoAll?.filter((e) => e.is_published);
+  const past = pastAll?.filter((e) => e.is_published);
 
   return (
     <div className="space-y-6">
@@ -66,6 +71,12 @@ export default async function EventsAdminPage({ searchParams }: { searchParams: 
           </LinkButton>
         }
       />
+      {drafts.length > 0 && (
+        <>
+          <h2 className="text-lg font-bold text-amber-900">Draf (belum terlihat jamaah)</h2>
+          <EventList rows={drafts} />
+        </>
+      )}
       <h2 className="text-lg font-bold">Akan Datang</h2>
       {upcoming?.length ? <EventList rows={upcoming} /> : <EmptyState title="Belum ada acara mendatang" />}
       {!!info?.length && (
