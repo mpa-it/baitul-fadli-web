@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/card";
 import { PeriodStatusBadge, SubscriptionBadge } from "@/components/ui/badge";
 import { PaymentInfo } from "@/components/public/payment-info";
 import { DonationNotice } from "@/components/public/donation-notice";
+import { UpcomingEvents } from "@/components/events/event-views";
+import { getPublishedEvents } from "@/lib/queries/events";
 import { GuideCard } from "@/components/public/guide-card";
 import { ConfirmPaymentForm } from "@/components/donor/confirm-payment";
 import { requireUser } from "@/lib/auth";
@@ -19,10 +21,11 @@ export const metadata = { title: "Akun Saya" };
 export default async function DonorHomePage({ searchParams }: { searchParams: Promise<{ konfirmasi?: string }> }) {
   const { konfirmasi } = await searchParams;
   const user = await requireUser();
-  const [{ subscription, periods, telegram }, settings, reports] = await Promise.all([
+  const [{ subscription, periods, telegram }, settings, reports, { upcoming: upcomingEvents }] = await Promise.all([
     getDonorData(user.id),
     getSiteSettings(),
     getPublishedReports(),
+    getPublishedEvents(),
   ]);
   const latest = reports[0];
   const actionable = periods.filter((p) => p.status === "pending" || p.status === "unpaid");
@@ -56,6 +59,8 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
         </div>
         <ChevronRight className="size-5 text-brand-200" aria-hidden />
       </Link>
+
+      <UpcomingEvents events={upcomingEvents} basePath="/akun/acara" />
 
       <DonationNotice href="/akun/cara-berdonasi" />
       <GuideCard href="/akun/panduan" />

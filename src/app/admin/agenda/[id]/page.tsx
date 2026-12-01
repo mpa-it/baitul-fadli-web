@@ -10,7 +10,7 @@ import { deleteEventAction } from "@/lib/actions/admin-content";
 import { publicMediaUrl } from "@/lib/storage";
 import { jakartaToday } from "@/lib/schedule";
 
-export const metadata = { title: "Ubah Agenda" };
+export const metadata = { title: "Ubah Acara" };
 
 export default async function EditEventPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -24,13 +24,16 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
       <Link href="/admin/agenda" className="inline-flex min-h-10 items-center gap-2 font-semibold text-brand-800">
         <ArrowLeft className="size-4" aria-hidden /> Kembali
       </Link>
-      <PageHeader title="Ubah Agenda" />
+      <PageHeader
+        title="Ubah Acara"
+        action={ev.is_published ? <a href={`/acara/${ev.id}`} target="_blank" rel="noopener" className="font-semibold text-brand-800 underline underline-offset-4">Lihat di aplikasi</a> : undefined}
+      />
       <Card>
         <EventForm initial={ev} imageUrl={publicMediaUrl(ev.image_path)} today={jakartaToday()} />
       </Card>
       <ActionForm action={deleteEventAction}>
         <input type="hidden" name="id" value={ev.id} />
-        <ConfirmButton label="Hapus Agenda" variant="danger" title="Hapus agenda ini?" message={`"${ev.title}" akan dihapus permanen.`} confirmLabel="Ya, Hapus" />
+        <ConfirmButton label="Hapus Acara" variant="danger" title="Hapus acara ini?" message={`"${ev.title}" akan dihapus permanen.`} confirmLabel="Ya, Hapus" />
       </ActionForm>
     </div>
   );

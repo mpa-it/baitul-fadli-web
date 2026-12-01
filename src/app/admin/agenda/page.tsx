@@ -6,7 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Flash } from "@/components/ui/flash";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
-import { formatDate, formatTime } from "@/lib/format";
+import { formatDate } from "@/lib/format";
+import { eventTimeLabel } from "@/lib/queries/events";
+import { publicMediaUrl } from "@/lib/storage";
 import { jakartaToday } from "@/lib/schedule";
 import type { Database } from "@/lib/database.types";
 
@@ -18,12 +20,18 @@ function EventList({ rows }: { rows: EventRow[] }) {
       {rows.map((e) => (
         <li key={e.id}>
           <Link href={`/admin/agenda/${e.id}`} className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 hover:border-brand-600">
-            <CalendarDays className="size-8 shrink-0 text-brand-700" aria-hidden />
+            {publicMediaUrl(e.image_path) ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={publicMediaUrl(e.image_path)!} alt="" loading="lazy" className="h-20 w-16 shrink-0 rounded-lg border border-slate-200 object-cover" />
+            ) : (
+              <CalendarDays className="size-8 shrink-0 text-brand-700" aria-hidden />
+            )}
             <div className="flex-1">
               <p className="font-bold">{e.title}</p>
               <p className="text-sm text-slate-600">
-                {formatDate(e.event_date, { weekday: true })} {e.start_time && `· ${formatTime(e.start_time)} WIB`} {e.location && `· ${e.location}`}
+                {formatDate(e.event_date, { weekday: true })} {eventTimeLabel(e) && `· ${eventTimeLabel(e)}`} {e.location && `· ${e.location}`}
               </p>
+              {e.category && <p className="mt-0.5 text-sm font-semibold text-brand-800">{e.category}</p>}
             </div>
             <Badge tone={e.is_published ? "success" : "neutral"}>{e.is_published ? "Terbit" : "Draf"}</Badge>
           </Link>
@@ -33,7 +41,7 @@ function EventList({ rows }: { rows: EventRow[] }) {
     );
 }
 
-export const metadata = { title: "Agenda Kegiatan" };
+export const metadata = { title: "Acara & Kegiatan" };
 
 export default async function EventsAdminPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   await requireAdmin();
@@ -49,15 +57,16 @@ export default async function EventsAdminPage({ searchParams }: { searchParams: 
     <div className="space-y-6">
       <Flash params={sp} />
       <PageHeader
-        title="Agenda Kegiatan"
+        title="Acara & Kegiatan"
+        description="Kelola acara masjid. Acara yang diterbitkan tampil di aplikasi dan bisa dilihat siapa saja tanpa login."
         action={
           <LinkButton href="/admin/agenda/baru">
-            <Plus className="size-4" aria-hidden /> Tambah Agenda
+            <Plus className="size-4" aria-hidden /> Tambah Acara
           </LinkButton>
         }
       />
       <h2 className="text-lg font-bold">Akan Datang</h2>
-      {upcoming?.length ? <EventList rows={upcoming} /> : <EmptyState title="Belum ada agenda mendatang" />}
+      {upcoming?.length ? <EventList rows={upcoming} /> : <EmptyState title="Belum ada acara mendatang" />}
       <h2 className="pt-4 text-lg font-bold text-slate-700">Sudah Lewat</h2>
       {past?.length ? <EventList rows={past} /> : <p className="text-slate-600">Belum ada.</p>}
     </div>

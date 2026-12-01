@@ -131,14 +131,14 @@ isOneToOne: true
                   ]
                 },"events": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"description": string,"end_time": string | null,"event_date": string,"id": string,"image_path": string | null,"is_published": boolean,"location": string,"start_time": string | null,"title": string,"updated_at": string
+                    "category": string,"created_at": string,"created_by": string | null,"description": string,"end_time": string | null,"event_date": string,"id": string,"image_path": string | null,"is_published": boolean,"location": string,"start_time": string | null,"time_text": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"end_time"?: string | null,"event_date": string,"id"?: string,"image_path"?: string | null,"is_published"?: boolean,"location"?: string,"start_time"?: string | null,"title": string,"updated_at"?: string
+                    "category"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"end_time"?: string | null,"event_date": string,"id"?: string,"image_path"?: string | null,"is_published"?: boolean,"location"?: string,"start_time"?: string | null,"time_text"?: string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"description"?: string,"end_time"?: string | null,"event_date"?: string,"id"?: string,"image_path"?: string | null,"is_published"?: boolean,"location"?: string,"start_time"?: string | null,"title"?: string,"updated_at"?: string
+                    "category"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"end_time"?: string | null,"event_date"?: string,"id"?: string,"image_path"?: string | null,"is_published"?: boolean,"location"?: string,"start_time"?: string | null,"time_text"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

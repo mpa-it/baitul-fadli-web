@@ -31,7 +31,7 @@ export async function saveEventAction(_: ActionState, formData: FormData): Promi
     const { data: old } = await supabase.from("events").select("image_path").eq("id", idOk.data).maybeSingle();
     const { error } = await supabase.from("events").update(parsed.data).eq("id", idOk.data);
     if (error) return failure(dbErrorMessage(error));
-    if (old?.image_path && old.image_path !== parsed.data.image_path) {
+    if (old?.image_path && !old.image_path.startsWith("/") && old.image_path !== parsed.data.image_path) {
       await supabase.storage.from("public-media").remove([old.image_path]);
     }
   } else {
@@ -40,6 +40,8 @@ export async function saveEventAction(_: ActionState, formData: FormData): Promi
   }
   revalidatePath("/admin/agenda");
   revalidatePath("/", "layout");
+  revalidatePath("/acara", "layout");
+  revalidatePath("/akun", "layout");
   redirect("/admin/agenda?saved=1");
 }
 
@@ -51,9 +53,11 @@ export async function deleteEventAction(_: ActionState, formData: FormData): Pro
   const { data: ev } = await supabase.from("events").select("image_path").eq("id", id.data).maybeSingle();
   const { error } = await supabase.from("events").delete().eq("id", id.data);
   if (error) return failure(dbErrorMessage(error));
-  if (ev?.image_path) await supabase.storage.from("public-media").remove([ev.image_path]);
+  if (ev?.image_path && !ev.image_path.startsWith("/")) await supabase.storage.from("public-media").remove([ev.image_path]);
   revalidatePath("/admin/agenda");
   revalidatePath("/", "layout");
+  revalidatePath("/acara", "layout");
+  revalidatePath("/akun", "layout");
   redirect("/admin/agenda?deleted=1");
 }
 

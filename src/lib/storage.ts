@@ -4,6 +4,7 @@ import type { createClient } from "@/lib/supabase/server";
 
 export function publicMediaUrl(path: string | null | undefined): string | null {
   if (!path) return null;
+  if (path.startsWith("/")) return path; // berkas statis bawaan aplikasi (mis. /acara/poster.jpg)
   return `${publicEnv.supabaseUrl}/storage/v1/object/public/public-media/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 

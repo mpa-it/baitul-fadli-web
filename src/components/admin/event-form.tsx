@@ -12,6 +12,8 @@ type Ev = {
   start_time: string | null;
   end_time: string | null;
   location: string;
+  category: string;
+  time_text: string;
   image_path: string | null;
   is_published: boolean;
 };
@@ -26,25 +28,29 @@ export function EventForm({ initial, imageUrl, today }: { initial?: Ev; imageUrl
         <TextField label="Jam Mulai" name="start_time" type="time" defaultValue={initial?.start_time?.slice(0, 5) ?? ""} />
         <TextField label="Jam Selesai" name="end_time" type="time" defaultValue={initial?.end_time?.slice(0, 5) ?? ""} />
       </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextField label="Jenis Acara (opsional)" name="category" defaultValue={initial?.category ?? ""} maxLength={60} hint="Contoh: Kajian Spesial, Rapat, Jumat Berkah." />
+        <TextField label="Keterangan Waktu (opsional)" name="time_text" defaultValue={initial?.time_text ?? ""} maxLength={120} hint="Bila diisi, tampil menggantikan jam. Contoh: Ba'da Isya, 19.00 WIB - selesai." />
+      </div>
       <TextField label="Lokasi" name="location" defaultValue={initial?.location ?? "Masjid Baitul Fadli"} maxLength={200} />
       <TextAreaField label="Deskripsi" name="description" rows={6} defaultValue={initial?.description} maxLength={5000} />
       <FileUpload
         name="image_path"
-        label="Gambar / Poster (opsional)"
+        label="Poster Acara (opsional)"
         bucket="public-media"
         folder="events"
         defaultPath={initial?.image_path}
         previewUrl={imageUrl}
-        hint="Gambar akan diperkecil otomatis agar ringan dibuka."
+        hint="Unggah poster/undangan. Gambar diperkecil otomatis agar ringan dibuka."
       />
       <CheckboxField
         name="is_published"
         defaultChecked={initial?.is_published ?? true}
-        label="Tampilkan di website (publikasikan)"
+        label="Tampilkan di aplikasi (publikasikan)"
         hint="Hilangkan centang untuk menyimpan sebagai draf."
       />
       <SubmitButton size="lg" pendingText="Menyimpan…">
-        Simpan Agenda
+        Simpan Acara
       </SubmitButton>
     </ActionForm>
   );

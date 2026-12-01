@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { FileBarChart, House, LogIn, UserRound } from "lucide-react";
+import { CalendarDays, FileBarChart, House, LogIn, UserRound } from "lucide-react";
 import { BottomNav, TopTabs, type NavItem } from "./app-nav";
 
 // Donatur yang sudah login tidak pernah melihat menu ini: proxy mengarahkan
 // "/" ke /akun dan "/keuangan" ke /akun/laporan (menu donatur tetap utuh).
 const ITEMS: NavItem[] = [
   { href: "/", label: "Beranda", icon: House, exact: true },
+  { href: "/acara", label: "Acara", icon: CalendarDays },
   { href: "/keuangan", label: "Laporan", icon: FileBarChart },
   { href: "/akun", label: "Akun", icon: UserRound },
 ];

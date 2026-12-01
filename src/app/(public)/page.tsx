@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { DonationNotice } from "@/components/public/donation-notice";
+import { UpcomingEvents } from "@/components/events/event-views";
+import { getPublishedEvents } from "@/lib/queries/events";
 import { GuideCard } from "@/components/public/guide-card";
 import { ArrowDownCircle, ArrowUpCircle, BellRing, ChevronRight, HandHeart, ShieldCheck, Wallet } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
@@ -10,7 +12,7 @@ import { InstallPrompt } from "@/components/pwa/install-prompt";
 export const revalidate = 60;
 
 export default async function PublicDashboard() {
-  const [settings, reports] = await Promise.all([getSiteSettings(), getPublishedReports()]);
+  const [settings, reports, { upcoming: upcomingEvents }] = await Promise.all([getSiteSettings(), getPublishedReports(), getPublishedEvents()]);
   const latest = reports[0];
 
   return (
@@ -57,6 +59,8 @@ export default async function PublicDashboard() {
           </div>
         )}
       </section>
+
+      <UpcomingEvents events={upcomingEvents} basePath="/acara" />
 
       <DonationNotice href="/cara-berdonasi" />
       <GuideCard href="/panduan" />

@@ -183,6 +183,8 @@ export const eventSchema = z
     start_time: timeSchema,
     end_time: timeSchema,
     location: z.string().trim().max(200).default(""),
+    category: z.string().trim().max(60).default(""),
+    time_text: z.string().trim().max(120).default(""),
     image_path: storagePath,
     is_published: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
   })

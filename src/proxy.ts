@@ -27,10 +27,11 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
   // Yang sudah login tetap di area donatur (menu bawah donatur tidak dimuat ulang):
-  // "/" → /akun, "/keuangan[/id]" → /akun/laporan[/id], "/cara-berdonasi" → /akun/cara-berdonasi, "/panduan" → /akun/panduan.
-  if (isLoggedIn && (path === "/" || path === "/keuangan" || path.startsWith("/keuangan/") || path === "/cara-berdonasi" || path === "/panduan")) {
+  // "/" → /akun, "/keuangan[/id]" → /akun/laporan[/id], "/cara-berdonasi" → /akun/cara-berdonasi, "/panduan" → /akun/panduan, "/acara[/id]" → /akun/acara[/id].
+  const eventDetail = /^\/acara\/[0-9a-f-]{36}$/i.test(path);
+  if (isLoggedIn && (path === "/acara" || eventDetail || path === "/" || path === "/keuangan" || path.startsWith("/keuangan/") || path === "/cara-berdonasi" || path === "/panduan")) {
     const url = request.nextUrl.clone();
-    url.pathname = path === "/" ? "/akun" : path === "/cara-berdonasi" ? "/akun/cara-berdonasi" : path === "/panduan" ? "/akun/panduan" : path.replace(/^\/keuangan/, "/akun/laporan");
+    url.pathname = path === "/" ? "/akun" : path === "/cara-berdonasi" ? "/akun/cara-berdonasi" : path === "/panduan" ? "/akun/panduan" : path === "/acara" || eventDetail ? path.replace(/^\/acara/, "/akun/acara") : path.replace(/^\/keuangan/, "/akun/laporan");
     url.search = "";
     return NextResponse.redirect(url);
   }

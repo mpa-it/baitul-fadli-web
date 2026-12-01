@@ -1,7 +1,7 @@
 -- Test keamanan (RLS/RBAC) dan logika bisnis. Jalankan: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(126);
+select plan(129);
 
 -- ---------------------------------------------------------------------
 -- Fixture: 3 user (admin, donatur A, donatur B)
@@ -136,6 +136,10 @@ reset role;
 
 select pg_temp.as_anon();
 select is((select count(*)::int from public.events where title in ('Kajian Ahad', 'Rapat internal')), 1, 'publik hanya melihat agenda terbit');
+select is((select count(*)::int from public.events where title in ('Launching Aplikasi Keuangan MBF & Tausiyah', 'Kajian Spesial: Keajaiban Birrul Walidain') and is_published), 2,
+  'dua acara awal 1 Desember 2026 terbit dan terlihat tanpa login');
+select is((select time_text from public.events where title like 'Kajian Spesial%'), 'Ba''da Isya, 19.00 WIB - selesai', 'keterangan waktu acara tersimpan');
+select is((select category from public.events where title like 'Launching Aplikasi%'), 'Launching Aplikasi', 'jenis acara tersimpan');
 reset role;
 
 -- ---------------------------------------------------------------------

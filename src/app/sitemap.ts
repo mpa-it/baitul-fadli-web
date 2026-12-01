@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
 import { publicEnv } from "@/lib/env";
 import { GUIDE } from "@/lib/guide-info";
+import { getPublishedEvents } from "@/lib/queries/events";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const u = (p: string) => `${publicEnv.siteUrl}${p}`;
+  const { upcoming, past } = await getPublishedEvents().catch(() => ({ upcoming: [], past: [] }));
   return [
+    { url: u("/acara"), changeFrequency: "weekly", priority: 0.9 },
+    ...[...upcoming, ...past].map((e) => ({ url: u(`/acara/${e.id}`), changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: u("/"), changeFrequency: "weekly", priority: 1 },
     { url: u("/panduan"), changeFrequency: "monthly", priority: 0.9 },
     { url: u(GUIDE.pdf), changeFrequency: "monthly", priority: 0.8 },
