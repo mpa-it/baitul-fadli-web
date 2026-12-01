@@ -73,6 +73,12 @@ async function handleMessage(chatId: number, text: string, username: string | nu
           ].join("\n"),
         );
       } else {
+        // Tombol "Start" lama ditekan lagi setelah akun terhubung: bukan kesalahan.
+        const { data: existing } = await supabase.from("telegram_links").select("user_id").eq("chat_id", chatId).maybeSingle();
+        if (existing) {
+          await sendTelegramMessage(chatId, "✅ Akun Telegram ini sudah terhubung. Anda akan menerima pengingat dan kabar acara masjid di sini.\n\nKetik /status untuk melihat status donasi.");
+          return;
+        }
         await sendTelegramMessage(
           chatId,
           "⚠️ Kode penautan tidak valid atau sudah kedaluwarsa (berlaku 15 menit).\n\nSilakan buka halaman profil di website lalu tekan tombol \"Hubungkan ke Telegram\" sekali lagi.",
