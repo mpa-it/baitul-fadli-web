@@ -49,3 +49,9 @@ export function lastCompletedWeek(today: string = jakartaToday()): { start: stri
   t.setUTCDate(t.getUTCDate() - 6);
   return { start: fmt(t), end };
 }
+
+/** Geser tanggal ISO (YYYY-MM-DD) sebanyak n hari. */
+export function shiftIsoDate(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}

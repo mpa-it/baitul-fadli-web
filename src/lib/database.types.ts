@@ -59,14 +59,14 @@ isOneToOne: false
                   ]
                 },"donation_periods": {
                   Row: {
-                    "admin_note": string | null,"amount": number,"created_at": string,"donor_confirmed_at": string | null,"donor_note": string | null,"due_date": string,"id": string,"paid_account": string | null,"paid_amount": number | null,"period_key": string,"proof_path": string | null,"status": Database["public"]['Enums']["period_status"],"subscription_id": string,"updated_at": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
+                    "admin_note": string | null,"amount": number,"created_at": string,"donor_confirmed_at": string | null,"donor_note": string | null,"due_date": string,"id": string,"paid_account": string | null,"paid_amount": number | null,"paid_on": string | null,"period_key": string,"proof_path": string | null,"status": Database["public"]['Enums']["period_status"],"subscription_id": string,"updated_at": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "admin_note"?: string | null,"amount": number,"created_at"?: string,"donor_confirmed_at"?: string | null,"donor_note"?: string | null,"due_date": string,"id"?: string,"paid_account"?: string | null,"paid_amount"?: number | null,"period_key": string,"proof_path"?: string | null,"status"?: Database["public"]['Enums']["period_status"],"subscription_id": string,"updated_at"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "admin_note"?: string | null,"amount": number,"created_at"?: string,"donor_confirmed_at"?: string | null,"donor_note"?: string | null,"due_date": string,"id"?: string,"paid_account"?: string | null,"paid_amount"?: number | null,"paid_on"?: string | null,"period_key": string,"proof_path"?: string | null,"status"?: Database["public"]['Enums']["period_status"],"subscription_id": string,"updated_at"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "admin_note"?: string | null,"amount"?: number,"created_at"?: string,"donor_confirmed_at"?: string | null,"donor_note"?: string | null,"due_date"?: string,"id"?: string,"paid_account"?: string | null,"paid_amount"?: number | null,"period_key"?: string,"proof_path"?: string | null,"status"?: Database["public"]['Enums']["period_status"],"subscription_id"?: string,"updated_at"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "admin_note"?: string | null,"amount"?: number,"created_at"?: string,"donor_confirmed_at"?: string | null,"donor_note"?: string | null,"due_date"?: string,"id"?: string,"paid_account"?: string | null,"paid_amount"?: number | null,"paid_on"?: string | null,"period_key"?: string,"proof_path"?: string | null,"status"?: Database["public"]['Enums']["period_status"],"subscription_id"?: string,"updated_at"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -427,7 +427,7 @@ isOneToOne: false
 { Args: { "p_end": string,"p_start": string }; Returns: Json
                            },
 "confirm_donation_payment":
-{ Args: { "p_account"?: string,"p_amount"?: number,"p_note"?: string,"p_period_id": string }; Returns: undefined
+{ Args: { "p_account"?: string,"p_amount"?: number,"p_note"?: string,"p_paid_on"?: string,"p_period_id": string }; Returns: undefined
                            },
 "consume_password_reset_token":
 { Args: { "p_token_hash": string }; Returns: string
@@ -512,6 +512,12 @@ isOneToOne: false
                            },
 "set_voluntary_status":
 { Args: { "p_account"?: string,"p_amount"?: number,"p_category"?: string,"p_id": string,"p_note"?: string,"p_status": string }; Returns: undefined
+                           },
+"get_offschedule_options":
+{ Args: { "p_limit"?: number }; Returns: { "amount": number,"due_date": string,"period_key": string }[]
+                           },
+"submit_offschedule_payment":
+{ Args: { "p_account": string,"p_note"?: string,"p_paid_on"?: string,"p_periods": number }; Returns: string[]
                            },
 "submit_voluntary_donation":
 { Args: { "p_account": string,"p_amount": number,"p_category_id": string,"p_note"?: string }; Returns: string

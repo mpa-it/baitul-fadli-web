@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellRing, CalendarClock, ChevronRight, HandHeart, Hourglass, Wallet } from "lucide-react";
+import { BellRing, CalendarClock, ChevronRight, HandHeart, Hourglass, PiggyBank, Wallet } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PeriodStatusBadge, SubscriptionBadge } from "@/components/ui/badge";
@@ -13,7 +13,7 @@ import { requireUser } from "@/lib/auth";
 import { getDonorData } from "@/lib/queries/donor";
 import { getPublishedReports, getSiteSettings } from "@/lib/queries/public";
 import { FREQUENCY_LABEL, formatDate, formatPeriodKey, formatRupiah, scheduleLabel } from "@/lib/format";
-import { nextDueDate } from "@/lib/schedule";
+import { jakartaToday, nextDueDate, shiftIsoDate } from "@/lib/schedule";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 
 export const metadata = { title: "Akun Saya" };
@@ -106,6 +106,22 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
         </Card>
       )}
 
+      {subscription && (
+        <Link
+          href="/akun/setor"
+          className="flex items-center gap-4 rounded-2xl border border-slate-200 border-l-4 border-l-brand-600 bg-white p-4 shadow-sm transition-colors hover:border-brand-600"
+        >
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800">
+            <PiggyBank className="size-6" aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-bold text-slate-900">Setor Donasi di Luar Jadwal</h2>
+            <p className="text-sm text-slate-600">Setor lebih awal, terlambat, atau bayar di muka beberapa bulan sekaligus.</p>
+          </div>
+          <ChevronRight className="size-5 shrink-0 text-slate-400" aria-hidden />
+        </Link>
+      )}
+
       {actionable.length > 0 && (
         <section aria-labelledby="tagihan" className="space-y-4">
           <h2 id="tagihan" className="text-lg font-bold">
@@ -121,7 +137,7 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
                 <PeriodStatusBadge status={p.status} />
               </div>
               <p className="my-3 text-2xl font-extrabold text-slate-900 tabular-nums">{formatRupiah(p.amount)}</p>
-              <ConfirmPaymentForm periodId={p.id} periodKey={p.period_key} amount={Number(p.amount)} />
+              <ConfirmPaymentForm periodId={p.id} periodKey={p.period_key} amount={Number(p.amount)} today={jakartaToday()} minDate={shiftIsoDate(jakartaToday(), -31)} />
             </Card>
           ))}
           <PaymentInfo text={settings.payment_info} />

@@ -1,7 +1,7 @@
 -- Test keamanan (RLS/RBAC) dan logika bisnis. Jalankan: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(131);
+select plan(146);
 
 -- ---------------------------------------------------------------------
 -- Fixture: 3 user (admin, donatur A, donatur B)
@@ -422,6 +422,42 @@ select throws_ok($$ update public.transactions set amount = 1 where description 
 
 select pg_temp.login('11111111-1111-1111-1111-111111111111');
 select throws_ok($$ select public.set_account_opening('bsi', 1) $$, 'P0001', null, 'saldo awal terkunci setelah ada laporan terbit');
+reset role;
+
+-- ---------------------------------------------------------------------
+-- Setor donasi di luar jadwal (di muka) & tanggal setor
+-- ---------------------------------------------------------------------
+select pg_temp.login('22222222-2222-2222-2222-222222222222');
+select is((select count(*)::int from public.get_offschedule_options(3)), 3, 'pratinjau menampilkan 3 periode berikutnya yang belum ditagih');
+select throws_ok($$ select public.submit_offschedule_payment(0, 'bsi') $$, 'P0001', null, 'jumlah periode 0 ditolak');
+select throws_ok($$ select public.submit_offschedule_payment(13, 'bsi') $$, 'P0001', null, 'lebih dari 12 periode ditolak');
+select throws_ok($$ select public.submit_offschedule_payment(1, 'paypal') $$, 'P0001', null, 'cara bayar tidak dikenal ditolak');
+select throws_ok($$ select public.submit_offschedule_payment(1, 'bsi', public.jakarta_today() + 1) $$, 'P0001', null, 'tanggal setor di masa depan ditolak');
+select throws_ok($$ select public.submit_offschedule_payment(1, 'bsi', public.jakarta_today() - 60) $$, 'P0001', null, 'tanggal setor terlalu lampau ditolak');
+select is(array_length(public.submit_offschedule_payment(3, 'cash', public.jakarta_today() - 2, 'Setor ke pengurus'), 1), 3, 'donatur bisa menyetor 3 periode di muka');
+select is((select count(*)::int from public.donation_periods where status = 'awaiting_verification' and paid_on = public.jakarta_today() - 2 and paid_account = 'cash'), 3,
+  'periode di muka langsung menunggu verifikasi dengan tanggal setor tersimpan');
+select is((select count(*)::int from public.get_offschedule_options(3) o where o.period_key in (select period_key from public.donation_periods where paid_on is not null)), 0,
+  'periode yang sudah disetor tidak muncul lagi di pratinjau');
+select throws_ok($$ select public.submit_offschedule_payment(10, 'bsi') $$, 'P0001', null, 'total setoran di muka menunggu verifikasi dibatasi 12 periode');
+reset role;
+
+select pg_temp.login('33333333-3333-3333-3333-333333333333');
+select throws_ok($$ select public.offschedule_candidates('22222222-2222-2222-2222-222222222222', 1) $$, '42501', null, 'fungsi internal tidak bisa dipanggil donatur');
+reset role;
+
+select pg_temp.login('11111111-1111-1111-1111-111111111111');
+select lives_ok($$ select public.set_period_status((select id from public.donation_periods where paid_on = public.jakarta_today() - 2 order by due_date limit 1), 'paid') $$,
+  'admin memverifikasi setoran di luar jadwal');
+select is((select count(*)::int from public.transactions t join public.donation_periods p on p.id = t.donation_period_id
+  where p.paid_on = public.jakarta_today() - 2 and t.transaction_date = public.jakarta_today() - 2), 1,
+  'transaksi memakai tanggal setor donatur');
+reset role;
+
+select pg_temp.as_service();
+select is(public.generate_donation_periods(public.jakarta_today() + 40) >= 0, true, 'generate tagihan tidak menggandakan periode yang sudah disetor');
+select is((select max(c)::int from (select count(*) c from public.donation_periods where user_id = '22222222-2222-2222-2222-222222222222' group by period_key) x), 1,
+  'tidak ada periode ganda');
 reset role;
 
 select * from finish();

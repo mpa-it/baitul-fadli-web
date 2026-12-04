@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ActionForm, ConfirmButton, TextAreaField } from "@/components/ui/form";
+import { ActionForm, ConfirmButton, TextAreaField, TextField } from "@/components/ui/form";
 import { confirmPaymentAction } from "@/lib/actions/donor";
 import { ACCOUNTS } from "@/lib/accounts";
 import { cn } from "@/lib/cn";
@@ -17,7 +17,7 @@ const METHOD_HINT: Record<string, string> = {
   cash: "Diserahkan langsung kepada pengurus",
 };
 
-export function ConfirmPaymentForm({ periodId, periodKey, amount }: { periodId: string; periodKey: string; amount: number }) {
+export function ConfirmPaymentForm({ periodId, periodKey, amount, today, minDate }: { periodId: string; periodKey: string; amount: number; today: string; minDate: string }) {
   const [mode, setMode] = useState<"same" | "other">("same");
   const [raw, setRaw] = useState("");
   const typed = Number(raw.replace(/[^0-9]/g, "") || 0);
@@ -104,6 +104,16 @@ export function ConfirmPaymentForm({ periodId, periodKey, amount }: { periodId: 
               ))}
             </div>
           </fieldset>
+
+          <TextField
+            label="Tanggal setor"
+            name="paid_on"
+            type="date"
+            defaultValue={today}
+            min={minDate}
+            max={today}
+            hint="Ubah bila Anda menyetor di tanggal lain (misalnya lebih awal atau terlambat)."
+          />
 
           <TextAreaField
             label="Catatan (opsional)"

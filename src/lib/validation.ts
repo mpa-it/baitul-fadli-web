@@ -237,8 +237,18 @@ export const periodStatusSchema = z.object({
   account: z.preprocess(emptyToNull, z.enum(ACCOUNT_IDS).nullable()),
 });
 
+const paidOnSchema = z.preprocess(emptyToNull, dateSchema.nullable());
+
+export const offSchedulePaymentSchema = z.object({
+  periods: z.preprocess((v) => Number(v), z.number().int().min(1, "Pilih jumlah periode.").max(12, "Maksimal 12 periode.")),
+  account: z.enum(ACCOUNT_IDS, { message: "Pilih cara pembayaran." }),
+  paid_on: paidOnSchema,
+  note: z.preprocess(emptyToNull, z.string().trim().max(300, "Catatan maksimal 300 karakter.").nullable()),
+});
+
 export const confirmPaymentSchema = z.object({
   period_id: z.uuid(),
+  paid_on: paidOnSchema,
   amount: amountSchema.pipe(z.number().min(1000, "Nominal minimal Rp1.000.").max(1_000_000_000, "Nominal terlalu besar.")),
   account: z.enum(ACCOUNT_IDS, { message: "Pilih cara pembayaran." }),
   note: z.preprocess(emptyToNull, z.string().trim().max(300, "Catatan maksimal 300 karakter.").nullable()),

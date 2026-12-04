@@ -10,7 +10,7 @@ import { purgeAccount } from "@/lib/account-deletion";
 import { getCurrentUser } from "@/lib/auth";
 import { publicEnv } from "@/lib/env";
 import { randomToken, sha256Hex } from "@/lib/crypto";
-import { notifyAdminsPaymentConfirmed, notifyAdminsVoluntary } from "@/lib/notifications";
+import { notifyAdminsOffSchedule, notifyAdminsPaymentConfirmed, notifyAdminsVoluntary } from "@/lib/notifications";
 import {
   dbErrorMessage,
   failure,
@@ -19,7 +19,7 @@ import {
   validationFailure,
   type ActionState,
 } from "@/lib/action-state";
-import { confirmPaymentSchema, profileSchema, subscriptionSchema, voluntaryDonationSchema } from "@/lib/validation";
+import { confirmPaymentSchema, offSchedulePaymentSchema, profileSchema, subscriptionSchema, voluntaryDonationSchema } from "@/lib/validation";
 
 const NOT_LOGGED_IN = failure("Sesi Anda telah berakhir. Silakan masuk kembali.");
 
@@ -87,12 +87,31 @@ export async function confirmPaymentAction(_: ActionState, formData: FormData): 
     p_note: parsed.data.note ?? undefined,
     p_amount: parsed.data.amount,
     p_account: parsed.data.account,
+    p_paid_on: parsed.data.paid_on ?? undefined,
   });
   if (error) return failure(dbErrorMessage(error));
   after(() => notifyAdminsPaymentConfirmed(parsed.data.period_id));
   revalidatePath("/akun", "layout");
   // Kartu tagihan akan hilang setelah status berubah, jadi tampilkan pesan di halaman tujuan.
   redirect("/akun?konfirmasi=1");
+}
+
+export async function submitOffSchedulePaymentAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  if (!user) return NOT_LOGGED_IN;
+  const parsed = offSchedulePaymentSchema.safeParse(formObject(formData));
+  if (!parsed.success) return validationFailure(parsed.error);
+  const supabase = await createClient();
+  const { data: ids, error } = await supabase.rpc("submit_offschedule_payment", {
+    p_periods: parsed.data.periods,
+    p_account: parsed.data.account,
+    p_paid_on: parsed.data.paid_on ?? undefined,
+    p_note: parsed.data.note ?? undefined,
+  });
+  if (error) return failure(dbErrorMessage(error));
+  if (ids?.length) after(() => notifyAdminsOffSchedule(ids));
+  revalidatePath("/akun", "layout");
+  redirect("/akun/setor?terkirim=1");
 }
 
 export async function submitVoluntaryDonationAction(_: ActionState, formData: FormData): Promise<ActionState> {

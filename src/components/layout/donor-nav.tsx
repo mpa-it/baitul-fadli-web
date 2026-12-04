@@ -6,7 +6,7 @@ import { BottomNav, TopTabs, type NavItem } from "./app-nav";
 export const DONOR_NAV_ITEMS: NavItem[] = [
   { href: "/akun", label: "Beranda", icon: House, exact: true },
   { href: "/akun/acara", label: "Acara", icon: CalendarDays },
-  { href: "/akun/donasi", label: "Donasi", icon: HandHeart, match: ["/akun/donasi-lain"] },
+  { href: "/akun/donasi", label: "Donasi", icon: HandHeart, match: ["/akun/donasi-lain", "/akun/setor"] },
   { href: "/akun/riwayat", label: "Riwayat", icon: History },
   { href: "/akun/laporan", label: "Laporan", icon: FileBarChart },
   { href: "/akun/profil", label: "Profil", icon: UserRound },

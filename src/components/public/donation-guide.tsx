@@ -6,7 +6,7 @@ import { DONATION_INFO as D, confirmWhatsappUrl } from "@/lib/donation-info";
 const optionCard = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
 
 /** Pengumuman & cara berdonasi rutin (QRIS, transfer BSI, tunai). */
-export function DonationGuide() {
+export function DonationGuide({ offScheduleHref }: { offScheduleHref?: string }) {
   return (
     <div className="space-y-5">
       <div>
@@ -33,6 +33,19 @@ export function DonationGuide() {
             <p className="text-xl font-extrabold text-brand-900">{D.window}</p>
           </div>
         </div>
+      </section>
+
+      <section aria-labelledby="luar-jadwal" className="rounded-2xl border border-accent-300 bg-accent-50 p-5">
+        <h2 id="luar-jadwal" className="text-base font-bold text-slate-900">Tidak bisa di tanggal tersebut? Tidak apa-apa.</h2>
+        <p className="mt-1 text-slate-800">
+          Donasi boleh disetor <b>kapan saja</b>: lebih awal, terlambat, atau bayar di muka beberapa bulan sekaligus. Donatur terdaftar
+          cukup mencatatnya lewat menu <b>Setor Donasi di Luar Jadwal</b>, lalu pengurus akan memverifikasinya.
+        </p>
+        {offScheduleHref && (
+          <a href={offScheduleHref} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800">
+            Setor Donasi di Luar Jadwal
+          </a>
+        )}
       </section>
 
       <section aria-labelledby="pilihan" className="space-y-4">

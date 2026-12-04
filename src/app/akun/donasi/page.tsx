@@ -1,4 +1,5 @@
 import { Card, PageHeader } from "@/components/ui/card";
+import { LinkButton } from "@/components/ui/button";
 import { SubscriptionBadge } from "@/components/ui/badge";
 import { ActionForm, ConfirmButton } from "@/components/ui/form";
 import { SubscriptionForm } from "@/components/donor/subscription-form";
@@ -46,6 +47,14 @@ export default async function DonationSettingsPage({ searchParams }: { searchPar
           }
         />
       </Card>
+
+      {subscription && (
+        <Card className="border border-brand-200 bg-brand-50">
+          <h2 className="text-base font-bold">Setor Donasi di Luar Jadwal</h2>
+          <p className="mt-1 text-slate-700">Ingin menyetor sebelum jatuh tempo, terlambat, atau bayar beberapa bulan sekaligus?</p>
+          <LinkButton href="/akun/setor" size="lg" className="mt-3">Setor Sekarang</LinkButton>
+        </Card>
+      )}
 
       {subscription && (
         <Card>

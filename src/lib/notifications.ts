@@ -384,3 +384,34 @@ export async function notifyEventPublished(eventId: string) {
     console.error("notifyEventPublished", err);
   }
 }
+
+/** Beri tahu admin: donatur menyetor di luar jadwal (di muka / tanggal tidak sesuai tagihan). */
+export async function notifyAdminsOffSchedule(periodIds: string[]) {
+  if (!serverEnv.telegramConfigured() || !periodIds.length) return;
+  try {
+    const supabase = createServiceClient();
+    const { data: rows } = await supabase
+      .from("donation_periods")
+      .select("period_key, due_date, paid_amount, paid_account, paid_on, profiles!donation_periods_user_id_fkey(full_name)")
+      .in("id", periodIds)
+      .order("due_date");
+    if (!rows?.length) return;
+    const total = rows.reduce((s, r) => s + Number(r.paid_amount ?? 0), 0);
+    const first = rows[0];
+    const text = [
+      "🔔 <b>Setoran di luar jadwal</b>",
+      `Donatur: ${escapeHtml(first.profiles?.full_name ?? "-")}`,
+      `Periode: ${escapeHtml(rows.map((r) => formatPeriodKey(r.period_key)).join(", "))}`,
+      `Total: <b>${escapeHtml(formatRupiah(total))}</b> (${first.paid_account === "cash" ? "tunai" : "transfer BSI"})`,
+      first.paid_on ? `Tanggal setor: ${escapeHtml(formatDate(first.paid_on))}` : null,
+      "",
+      "Silakan cek dana masuk lalu verifikasi di dashboard admin.",
+    ].filter((l) => l !== null).join("\n");
+    const { data: admins } = await supabase.from("telegram_links").select("chat_id, profiles!inner(role)").eq("profiles.role", "admin");
+    for (const a of admins ?? []) {
+      await sendTelegramMessage(a.chat_id, text, { buttonText: "Buka Verifikasi", buttonUrl: `${publicEnv.siteUrl}/admin/pembayaran` });
+    }
+  } catch (e) {
+    console.error("notifyAdminsOffSchedule", e);
+  }
+}

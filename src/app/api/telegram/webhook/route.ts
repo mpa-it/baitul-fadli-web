@@ -18,6 +18,7 @@ type TgMessage = {
 const HELP = [
   "Perintah yang tersedia:",
   "/status — lihat status donasi Anda",
+  "/setor — setor donasi di luar jadwal (lebih awal / di muka)",
   "/putuskan — putuskan tautan akun",
   "/bantuan — tampilkan bantuan ini",
   "",
@@ -89,6 +90,15 @@ async function handleMessage(chatId: number, text: string, username: string | nu
     await sendTelegramMessage(
       chatId,
       `Assalamu'alaikum 🙏\nSelamat datang di bot resmi <b>Masjid Baitul Fadli</b>.\n\n${escapeHtml(HELP)}`,
+    );
+    return;
+  }
+
+  if (cmd === "/setor") {
+    await sendTelegramMessage(
+      chatId,
+      "Donasi boleh disetor kapan saja: lebih awal, terlambat, atau bayar di muka beberapa bulan sekaligus.\n\nCatat setoran Anda di sini agar pengurus dapat memverifikasinya.",
+      { buttonText: "Setor Donasi di Luar Jadwal", buttonUrl: `${publicEnv.siteUrl}/akun/setor` },
     );
     return;
   }

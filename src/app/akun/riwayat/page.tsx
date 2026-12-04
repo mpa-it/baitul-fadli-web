@@ -44,8 +44,9 @@ export default async function HistoryPage() {
                     <PeriodStatusBadge status={p.status} />
                   </div>
                 </div>
-                {(p.donor_confirmed_at || p.verified_at || p.admin_note) && (
+                {(p.donor_confirmed_at || p.verified_at || p.admin_note || p.paid_on) && (
                   <div className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-sm text-slate-600">
+                    {p.paid_on && <p>Tanggal setor: {formatDate(p.paid_on)}{p.due_date > p.paid_on ? " (di muka)" : ""}</p>}
                     {p.donor_confirmed_at && <p>Dikonfirmasi: {formatDateTime(p.donor_confirmed_at)}</p>}
                     {p.verified_at && <p>Diverifikasi: {formatDateTime(p.verified_at)}</p>}
                     {p.admin_note && <p>Catatan pengurus: {p.admin_note}</p>}
