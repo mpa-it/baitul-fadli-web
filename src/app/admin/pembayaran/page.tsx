@@ -11,6 +11,7 @@ import { generatePeriodsAction } from "@/lib/actions/admin-donors";
 import { signedUrl } from "@/lib/storage";
 import { PERIOD_STATUS, formatDate, formatDateTime, formatPeriodKey, formatRupiah, type PeriodStatus } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import type { Database } from "@/lib/database.types";
 
 export const metadata = { title: "Verifikasi Pembayaran" };
 
@@ -22,15 +23,17 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const status = (TABS as string[]).includes(sp.status ?? "") ? (sp.status as PeriodStatus) : "awaiting_verification";
   const supabase = await createClient();
 
-  const [{ data: periods }, counts] = await Promise.all([
+  const baseCols =
+    "id, period_key, due_date, amount, status, donor_note, donor_confirmed_at, proof_path, paid_amount, paid_account, admin_note, verified_at, user_id, profiles!donation_periods_user_id_fkey(full_name, phone, telegram_links(user_id))";
+  const loadPeriods = (cols: string) =>
     supabase
       .from("donation_periods")
-      .select(
-        "id, period_key, due_date, amount, status, donor_note, donor_confirmed_at, proof_path, paid_amount, paid_account, paid_on, admin_note, verified_at, user_id, profiles!donation_periods_user_id_fkey(full_name, phone, telegram_links(user_id))",
-      )
+      .select(cols)
       .eq("status", status)
       .order(status === "paid" ? "verified_at" : "due_date", { ascending: status !== "paid" })
-      .limit(100),
+      .limit(100);
+  const [withDate, counts] = await Promise.all([
+    loadPeriods(`${baseCols}, paid_on`),
     Promise.all(
       TABS.map(async (t) => {
         const { count } = await supabase.from("donation_periods").select("id", { count: "exact", head: true }).eq("status", t);
@@ -38,8 +41,14 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       }),
     ),
   ]);
+  // Kompatibel dengan database yang belum menjalankan migrasi "setor di luar jadwal" (tanpa kolom paid_on).
+  const result = withDate.error ? await loadPeriods(baseCols) : withDate;
+  type Row = Database["public"]["Tables"]["donation_periods"]["Row"] & {
+    profiles: { full_name: string; phone: string | null; telegram_links: { user_id: string } | null } | null;
+  };
+  const periods = ((result.data ?? []) as unknown as Row[]).map((p) => ({ ...p, paid_on: p.paid_on ?? null }));
   const countMap = Object.fromEntries(counts);
-  const proofUrls = await Promise.all((periods ?? []).map((p) => signedUrl(supabase, "payment-proofs", p.proof_path)));
+  const proofUrls = await Promise.all(periods.map((p) => signedUrl(supabase, "payment-proofs", p.proof_path)));
 
   return (
     <div className="space-y-6">
@@ -69,7 +78,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         ))}
       </nav>
 
-      {!periods?.length ? (
+      {!periods.length ? (
         <EmptyState title={`Tidak ada data "${PERIOD_STATUS[status].label}"`} />
       ) : (
         <ul className="space-y-4">

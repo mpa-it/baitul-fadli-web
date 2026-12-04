@@ -82,13 +82,15 @@ export async function confirmPaymentAction(_: ActionState, formData: FormData): 
   const parsed = confirmPaymentSchema.safeParse(formObject(formData));
   if (!parsed.success) return validationFailure(parsed.error);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("confirm_donation_payment", {
+  const args = {
     p_period_id: parsed.data.period_id,
     p_note: parsed.data.note ?? undefined,
     p_amount: parsed.data.amount,
     p_account: parsed.data.account,
-    p_paid_on: parsed.data.paid_on ?? undefined,
-  });
+  };
+  let { error } = await supabase.rpc("confirm_donation_payment", { ...args, p_paid_on: parsed.data.paid_on ?? undefined });
+  // Database lama (belum ada parameter tanggal setor): ulangi tanpa tanggal setor.
+  if (error?.code === "PGRST202") ({ error } = await supabase.rpc("confirm_donation_payment", args));
   if (error) return failure(dbErrorMessage(error));
   after(() => notifyAdminsPaymentConfirmed(parsed.data.period_id));
   revalidatePath("/akun", "layout");
