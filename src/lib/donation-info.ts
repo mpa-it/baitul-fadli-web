@@ -1,6 +1,6 @@
-/** Informasi cara berdonasi dari takmir. Ubah di sini bila nomor/jadwal berubah. */
+/** Informasi cara berinfaq dari takmir. Ubah di sini bila nomor/jadwal berubah. */
 export const DONATION_INFO = {
-  /** Tanggal mulai program donasi rutin (sesuai pengumuman takmir). */
+  /** Tanggal mulai program infaq rutin (sesuai pengumuman takmir). */
   startLabel: "1 Desember 2026",
   /**
    * Tanggal mulai pembuatan tagihan & pengingat otomatis. Saat ini DIHIDUPKAN lebih awal untuk uji coba.

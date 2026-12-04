@@ -10,7 +10,7 @@ import { ACCOUNT_LABEL } from "@/lib/accounts";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-export const metadata = { title: "Donasi Lain (Sukarela)" };
+export const metadata = { title: "Infaq Lain (Sukarela)" };
 
 const TABS = [
   { key: "awaiting_verification", label: "Menunggu Verifikasi", tone: "warning" },
@@ -43,7 +43,7 @@ export default async function VoluntaryAdminPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Donasi Lain (Sukarela)" description="Shodaqoh, infaq, atau wakaf dari donatur di luar tagihan rutin. Cocokkan dengan mutasi rekening sebelum verifikasi." />
+      <PageHeader title="Infaq Lain (Sukarela)" description="Shodaqoh, infaq, atau wakaf dari penyumbang di luar tagihan rutin. Cocokkan dengan mutasi rekening sebelum verifikasi." />
       <nav aria-label="Filter status" className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <Link
@@ -85,7 +85,7 @@ export default async function VoluntaryAdminPage({ searchParams }: { searchParam
                   </div>
                   {(d.donor_note || d.admin_note || d.verified_at) && (
                     <div className="space-y-1 rounded-xl bg-slate-50 p-3 text-base">
-                      {d.donor_note && <p>Catatan donatur: “{d.donor_note}”</p>}
+                      {d.donor_note && <p>Catatan penyumbang: “{d.donor_note}”</p>}
                       {d.admin_note && <p>Catatan admin: {d.admin_note}</p>}
                       {d.verified_at && <p>Diverifikasi: {formatDateTime(d.verified_at)}</p>}
                     </div>

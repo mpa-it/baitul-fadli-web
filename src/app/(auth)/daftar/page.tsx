@@ -4,12 +4,12 @@ import { ActionForm, SubmitButton, TextField } from "@/components/ui/form";
 import { PasswordField } from "@/components/ui/password-field";
 import { signUpAction } from "@/lib/actions/auth";
 
-export const metadata = { title: "Daftar Donatur" };
+export const metadata = { title: "Daftar Penyumbang" };
 
 export default function RegisterPage() {
   return (
     <>
-      <h1 className="text-xl font-bold">Daftar Akun Donatur</h1>
+      <h1 className="text-xl font-bold">Daftar Akun Penyumbang</h1>
       <p className="mt-1 mb-6 text-slate-600">Cukup nama, nomor HP, dan kata sandi — tanpa email. Akun langsung aktif.</p>
       <ActionForm action={signUpAction} className="space-y-5" resetOnSuccess>
         <TextField label="Nama Lengkap" name="full_name" autoComplete="name" required />
@@ -33,7 +33,7 @@ export default function RegisterPage() {
         <PasswordField label="Kata Sandi" name="password" autoComplete="new-password" hint="Minimal 8 karakter." required />
         <PasswordField label="Ulangi Kata Sandi" name="password_confirm" autoComplete="new-password" required />
         <p className="text-sm text-slate-600">
-          Data pribadi Anda hanya digunakan oleh pengurus masjid untuk keperluan donasi dan tidak ditampilkan ke publik.
+          Data pribadi Anda hanya digunakan oleh pengurus masjid untuk keperluan infaq dan tidak ditampilkan ke publik.
         </p>
         <SubmitButton size="lg" className="w-full" pendingText="Mendaftarkan…">
           Daftar

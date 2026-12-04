@@ -78,7 +78,7 @@ export function SubscriptionForm({ initial }: { initial: Sub }) {
       <section className="space-y-3">
         <MoneyField
           key={amountKey}
-          label="Nominal Donasi"
+          label="Nominal Infaq"
           name="amount"
           defaultValue={amount}
           required
@@ -113,7 +113,7 @@ export function SubscriptionForm({ initial }: { initial: Sub }) {
       {/* ---------- Jadwal ---------- */}
       <fieldset className="space-y-3">
         <legend className="mb-2 block text-sm font-semibold text-slate-800">
-          Jadwal Donasi <span className="text-red-700">*</span>
+          Jadwal Infaq <span className="text-red-700">*</span>
         </legend>
         <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="presentation">
           {(
@@ -204,7 +204,7 @@ export function SubscriptionForm({ initial }: { initial: Sub }) {
         <BellRing className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
         <div className="text-sm text-slate-700">
           <p>
-            {amount ? <b className="text-slate-900">{formatRupiah(amount)}</b> : "Donasi"} {summary}.
+            {amount ? <b className="text-slate-900">{formatRupiah(amount)}</b> : "Infaq"} {summary}.
           </p>
           <p className="mt-0.5">
             Jatuh tempo berikutnya:{" "}
@@ -219,7 +219,7 @@ export function SubscriptionForm({ initial }: { initial: Sub }) {
       </div>
 
       <SubmitButton size="lg" className="w-full sm:w-auto" pendingText="Menyimpan…">
-        {initial ? "Simpan Perubahan" : "Daftar Jadi Donatur Tetap"}
+        {initial ? "Simpan Perubahan" : "Daftar Jadi Penyumbang Tetap"}
       </SubmitButton>
     </ActionForm>
   );

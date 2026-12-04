@@ -53,7 +53,7 @@ export async function deleteTransactionAction(_: ActionState, formData: FormData
   const supabase = await createClient();
   const { data: tx } = await supabase.from("transactions").select("proof_path, donation_period_id").eq("id", id.data).maybeSingle();
   if (tx?.donation_period_id)
-    return failure("Transaksi ini dibuat otomatis dari verifikasi donatur. Ubah status pembayaran donatur untuk membatalkannya.");
+    return failure("Transaksi ini dibuat otomatis dari verifikasi penyumbang. Ubah status pembayaran penyumbang untuk membatalkannya.");
   const { error } = await supabase.from("transactions").delete().eq("id", id.data);
   if (error) return failure(dbErrorMessage(error));
   if (tx?.proof_path) await supabase.storage.from("transaction-proofs").remove([tx.proof_path]);
@@ -164,7 +164,7 @@ export async function deleteReportAction(_: ActionState, formData: FormData): Pr
 }
 
 /**
- * Hapus transaksi otomatis dari verifikasi donatur: status tagihannya
+ * Hapus transaksi otomatis dari verifikasi penyumbang: status tagihannya
  * dikembalikan menjadi "Belum Dibayar" (transaksi ikut terhapus di database)
  * dan alasannya tercatat di log aktivitas.
  */
@@ -176,7 +176,7 @@ export async function cancelAutoTransactionAction(_: ActionState, formData: Form
   if (reason.length < 5) return failure("Alasan wajib diisi (minimal 5 karakter).", { reason: ["Wajib diisi."] });
   const supabase = await createClient();
   const { data: tx } = await supabase.from("transactions").select("donation_period_id").eq("id", id.data).maybeSingle();
-  if (!tx?.donation_period_id) return failure("Transaksi ini bukan transaksi otomatis donatur.");
+  if (!tx?.donation_period_id) return failure("Transaksi ini bukan transaksi otomatis penyumbang.");
   const { error } = await supabase.rpc("set_period_status", {
     p_period_id: tx.donation_period_id,
     p_status: "unpaid",

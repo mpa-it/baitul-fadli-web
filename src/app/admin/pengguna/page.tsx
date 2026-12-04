@@ -63,7 +63,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 {u.role === "admin" ? (
                   <ConfirmButton label="Cabut Admin" variant="ghost" size="sm" title="Cabut hak admin?" message={`${u.full_name} tidak dapat lagi mengakses dashboard admin.`} confirmName="role" confirmValue="user" confirmLabel="Cabut" />
                 ) : (
-                  <ConfirmButton label="Jadikan Admin" variant="secondary" size="sm" title="Jadikan admin?" message={`${u.full_name} akan memiliki akses penuh ke keuangan, donatur, dan pengaturan.`} confirmName="role" confirmValue="admin" confirmLabel="Ya, Jadikan Admin" />
+                  <ConfirmButton label="Jadikan Admin" variant="secondary" size="sm" title="Jadikan admin?" message={`${u.full_name} akan memiliki akses penuh ke keuangan, penyumbang, dan pengaturan.`} confirmName="role" confirmValue="admin" confirmLabel="Ya, Jadikan Admin" />
                 )}
               </ActionForm>
               {u.id !== me.id && u.role !== "admin" && <DeleteAccountButton userId={u.id} name={u.full_name} from="pengguna" />}

@@ -15,7 +15,7 @@ import { adminSetSubscriptionStatusAction } from "@/lib/actions/admin-donors";
 import { FREQUENCY_LABEL, formatDate, formatDateTime, formatPeriodKey, formatRupiah, scheduleLabel } from "@/lib/format";
 import { nextDueDate } from "@/lib/schedule";
 
-export const metadata = { title: "Detail Donatur" };
+export const metadata = { title: "Detail Penyumbang" };
 
 export default async function DonorDetailPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -37,7 +37,7 @@ export default async function DonorDetailPage({ params }: { params: Promise<{ id
   return (
     <div className="space-y-6">
       <Link href="/admin/donatur" className="inline-flex min-h-10 items-center gap-2 font-semibold text-brand-800">
-        <ArrowLeft className="size-4" aria-hidden /> Semua donatur
+        <ArrowLeft className="size-4" aria-hidden /> Semua penyumbang
       </Link>
       <PageHeader title={profile.full_name || "(tanpa nama)"} description={`Terdaftar ${formatDateTime(profile.created_at)}`} action={sub && <SubscriptionBadge status={sub.status} />} />
 
@@ -57,25 +57,28 @@ export default async function DonorDetailPage({ params }: { params: Promise<{ id
             {profile.role !== "admin" && <DeleteAccountButton userId={profile.id} name={profile.full_name} from="donatur" />}
           </div>
         </Card>
-        <StatCard label="Total Donasi Terverifikasi" value={formatRupiah(totalPaid)} tone="brand" hint={`${paid.length} periode lunas`} />
+        <StatCard label="Total Infaq Terverifikasi" value={formatRupiah(totalPaid)} tone="brand" hint={`${paid.length} periode lunas`} />
         <Card>
-          <h2 className="text-base font-bold">Pengaturan Donasi</h2>
+          <h2 className="text-base font-bold">Pengaturan Infaq</h2>
           {sub ? (
             <div className="mt-2 space-y-1">
               <p className="text-lg font-bold">{formatRupiah(sub.amount)} <span className="text-base font-normal">/ {FREQUENCY_LABEL[sub.frequency].toLowerCase()}</span></p>
               <p>{scheduleLabel(sub)}</p>
               {sub.status === "active" && <p className="text-slate-600">Berikutnya: {formatDate(nextDueDate(sub), { weekday: true })}</p>}
-              <ActionForm action={adminSetSubscriptionStatusAction} className="pt-2">
+              <ActionForm action={adminSetSubscriptionStatusAction} className="flex flex-wrap gap-2 pt-2">
                 <input type="hidden" name="id" value={sub.id} />
                 {sub.status === "active" ? (
-                  <ConfirmButton label="Jeda Donatur" variant="secondary" size="sm" title="Jeda donatur ini?" message="Tagihan & pengingat baru tidak dibuat selama dijeda." confirmName="status" confirmValue="paused" />
+                  <ConfirmButton label="Jeda Penyumbang" variant="secondary" size="sm" title="Jeda penyumbang ini?" message="Tagihan & pengingat baru tidak dibuat selama dijeda." confirmName="status" confirmValue="paused" />
                 ) : (
                   <ConfirmButton label="Aktifkan" size="sm" title="Aktifkan kembali?" message="Tagihan & pengingat akan dibuat sesuai jadwal." confirmName="status" confirmValue="active" />
+                )}
+                {sub.status !== "stopped" && (
+                  <ConfirmButton label="Hentikan Penyumbang" variant="ghost" size="sm" title="Hentikan penyumbang tetap ini?" message="Tagihan & pengingat tidak dibuat lagi. Riwayat infaq tetap tersimpan dan dapat diaktifkan kembali oleh pengurus." confirmLabel="Ya, Hentikan" confirmName="status" confirmValue="stopped" />
                 )}
               </ActionForm>
             </div>
           ) : (
-            <p className="mt-2 text-slate-600">Belum mendaftar donasi rutin.</p>
+            <p className="mt-2 text-slate-600">Belum mendaftar infaq rutin.</p>
           )}
         </Card>
       </div>

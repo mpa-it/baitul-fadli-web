@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s · Masjid Baitul Fadli",
   },
   description:
-    "Website resmi Masjid Baitul Fadli: agenda kegiatan, laporan keuangan yang transparan, dan program donatur tetap.",
+    "Website resmi Masjid Baitul Fadli: agenda kegiatan, laporan keuangan yang transparan, dan program penyumbang tetap.",
   applicationName: "Baitul Fadli",
   appleWebApp: { capable: true, title: "Baitul Fadli", statusBarStyle: "default" },
   icons: {

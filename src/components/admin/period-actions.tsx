@@ -48,7 +48,7 @@ export function PeriodActions({
                 name="amount"
                 defaultValue={period.paid_amount ?? period.amount}
                 required
-                hint={`Tagihan: ${formatRupiah(period.amount)}. Ubah bila donatur memberi lebih/kurang; yang dicatat adalah nominal ini.`}
+                hint={`Tagihan: ${formatRupiah(period.amount)}. Ubah bila penyumbang memberi lebih/kurang; yang dicatat adalah nominal ini.`}
               />
               <fieldset>
                 <legend className="mb-2 text-base font-semibold text-slate-800">Masuk ke</legend>
@@ -67,7 +67,7 @@ export function PeriodActions({
                 name="record_income"
                 defaultChecked
                 label="Catat otomatis sebagai pemasukan"
-                hint='Membuat transaksi kategori "Donatur Tetap" tanggal hari ini pada akun di atas (tanpa nama donatur).'
+                hint='Membuat transaksi kategori "Donatur Tetap" tanggal hari ini pada akun di atas (tanpa nama penyumbang).'
               />
               <TextAreaField label="Catatan (opsional)" name="admin_note" rows={2} maxLength={300} />
             </div>
@@ -90,7 +90,7 @@ export function PeriodActions({
             message={<p>Dana belum ditemukan di rekening. Status kembali menjadi &quot;Menunggu Pembayaran&quot;. {desc}</p>}
             confirmLabel="Tolak Konfirmasi"
           >
-            <TextAreaField label="Alasan (akan terlihat oleh donatur)" name="admin_note" rows={2} maxLength={300} />
+            <TextAreaField label="Alasan (akan terlihat oleh penyumbang)" name="admin_note" rows={2} maxLength={300} />
           </ConfirmButton>
         </ActionForm>
       )}
@@ -126,7 +126,7 @@ export function PeriodActions({
             variant="ghost"
             size="sm"
             title="Kirim pengingat via Telegram?"
-            message={<p>Pesan pengingat akan dikirim ke Telegram donatur. {desc}</p>}
+            message={<p>Pesan pengingat akan dikirim ke Telegram penyumbang. {desc}</p>}
             confirmLabel="Kirim"
           />
         </ActionForm>

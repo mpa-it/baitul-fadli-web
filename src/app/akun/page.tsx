@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellRing, CalendarClock, ChevronRight, HandHeart, Hourglass, PiggyBank, Wallet } from "lucide-react";
+import { BadgeCheck, BellRing, CalendarClock, ChevronRight, HandHeart, Hourglass, Wallet } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PeriodStatusBadge, SubscriptionBadge } from "@/components/ui/badge";
@@ -60,6 +60,20 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
         <ChevronRight className="size-5 text-brand-200" aria-hidden />
       </Link>
 
+      <Link
+        href="/akun/konfirmasi"
+        className="flex items-center gap-4 rounded-2xl bg-accent-600 p-4 text-white shadow-md transition-colors hover:bg-accent-700"
+      >
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/20">
+          <BadgeCheck className="size-7" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-lg font-extrabold">Sudah Transfer? Konfirmasi di Sini</h2>
+          <p className="text-sm text-white/90">Laporkan transfer atau setoran infaq Anda, pengurus akan memverifikasinya.</p>
+        </div>
+        <ChevronRight className="size-5 shrink-0" aria-hidden />
+      </Link>
+
       <UpcomingEvents events={upcomingEvents} basePath="/akun/acara" />
 
       <DonationNotice href="/akun/cara-berdonasi" />
@@ -68,18 +82,18 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
       {!subscription ? (
         <Card className="border border-brand-700 bg-brand-50">
           <HandHeart className="size-8 text-brand-700" aria-hidden />
-          <h2 className="mt-2 text-lg font-bold">Jadilah donatur tetap</h2>
+          <h2 className="mt-2 text-lg font-bold">Jadilah penyumbang tetap</h2>
           <p className="mt-1 text-base text-slate-700">
-            Atur nominal dan jadwal donasi rutin Anda. Kami akan mengingatkan Anda melalui Telegram.
+            Atur nominal dan jadwal infaq rutin Anda. Kami akan mengingatkan Anda melalui Telegram.
           </p>
           <LinkButton href="/akun/donasi" size="lg" className="mt-4 w-full sm:w-auto">
-            Atur Donasi Sekarang
+            Atur Infaq Sekarang
           </LinkButton>
         </Card>
       ) : (
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">Donasi Rutin Saya</h2>
+            <h2 className="text-lg font-bold">Infaq Rutin Saya</h2>
             <SubscriptionBadge status={subscription.status} />
           </div>
           <dl className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -101,25 +115,9 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
             </div>
           </dl>
           <Link href="/akun/donasi" className="mt-4 inline-block font-semibold text-brand-800 underline underline-offset-4">
-            Ubah pengaturan donasi
+            Ubah pengaturan infaq
           </Link>
         </Card>
-      )}
-
-      {subscription && (
-        <Link
-          href="/akun/setor"
-          className="flex items-center gap-4 rounded-2xl border border-slate-200 border-l-4 border-l-brand-600 bg-white p-4 shadow-sm transition-colors hover:border-brand-600"
-        >
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800">
-            <PiggyBank className="size-6" aria-hidden />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-bold text-slate-900">Setor Donasi di Luar Jadwal</h2>
-            <p className="text-sm text-slate-600">Setor lebih awal, terlambat, atau bayar di muka beberapa bulan sekaligus.</p>
-          </div>
-          <ChevronRight className="size-5 shrink-0 text-slate-400" aria-hidden />
-        </Link>
       )}
 
       {actionable.length > 0 && (
@@ -187,15 +185,15 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
           <h2 className="flex items-center gap-2 text-base font-bold">
             <HandHeart className="size-4 text-brand-700" aria-hidden /> Ingin berbagi lebih?
           </h2>
-          <p className="text-slate-600">Kirim shodaqoh atau donasi lain kapan saja, tanpa menunggu tagihan.</p>
+          <p className="text-slate-600">Kirim shodaqoh atau infaq lain kapan saja, tanpa menunggu tagihan.</p>
         </div>
-        <LinkButton href="/akun/donasi-lain" variant="secondary">Kirim Shodaqoh / Donasi Lain</LinkButton>
+        <LinkButton href="/akun/donasi-lain" variant="secondary">Kirim Shodaqoh / Infaq Lain</LinkButton>
       </Card>
 
       {periods.length > 0 && (
         <div className="text-right">
           <Link href="/akun/riwayat" className="font-semibold text-brand-800 underline underline-offset-4">
-            Lihat semua riwayat donasi →
+            Lihat semua riwayat infaq →
           </Link>
         </div>
       )}

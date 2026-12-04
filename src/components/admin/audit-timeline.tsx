@@ -8,13 +8,13 @@ const ACTION_LABEL: Record<string, string> = {
   publish_report: "Laporan dipublikasikan",
   unpublish_report: "Publikasi dibatalkan",
   set_payment_status: "Status pembayaran diubah",
-  confirm_payment: "Donatur konfirmasi bayar",
+  confirm_payment: "Penyumbang konfirmasi bayar",
   set_role: "Role diubah",
   telegram_linked: "Telegram terhubung",
   account_deleted: "Akun dihapus",
   set_opening_balance: "Saldo awal diubah",
-  voluntary_submitted: "Donasi sukarela dikirim",
-  set_voluntary_status: "Status donasi sukarela diubah",
+  voluntary_submitted: "Infaq sukarela dikirim",
+  set_voluntary_status: "Status infaq sukarela diubah",
   password_reset: "Kata sandi direset",
 };
 

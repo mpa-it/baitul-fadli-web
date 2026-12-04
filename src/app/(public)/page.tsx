@@ -65,21 +65,21 @@ export default async function PublicDashboard() {
       <DonationNotice href="/cara-berdonasi" />
       <GuideCard href="/panduan" />
 
-      {/* Ajakan jadi donatur */}
+      {/* Ajakan jadi penyumbang */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-start gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-100 text-accent-700">
             <HandHeart className="size-5" aria-hidden />
           </span>
           <div className="flex-1">
-            <h2 className="font-bold text-slate-900">Jadi donatur tetap</h2>
+            <h2 className="font-bold text-slate-900">Jadi penyumbang tetap</h2>
             <p className="mt-0.5 text-sm text-slate-600">
-              Donasi rutin mingguan atau bulanan, diingatkan otomatis lewat Telegram, dan tercatat transparan.
+              Infaq rutin mingguan atau bulanan, diingatkan otomatis lewat Telegram, dan tercatat transparan.
             </p>
           </div>
         </div>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <LinkButton href="/daftar">Daftar Donatur</LinkButton>
+          <LinkButton href="/daftar">Daftar Penyumbang</LinkButton>
           <LinkButton href="/masuk" variant="secondary">
             Sudah punya akun? Masuk
           </LinkButton>
@@ -92,7 +92,7 @@ export default async function PublicDashboard() {
           <ShieldCheck className="size-4 text-brand-700" aria-hidden /> Laporan diperiksa sebelum dipublikasikan
         </li>
         <li className="flex items-center gap-2">
-          <BellRing className="size-4 text-brand-700" aria-hidden /> Pengingat donasi otomatis via Telegram
+          <BellRing className="size-4 text-brand-700" aria-hidden /> Pengingat infaq otomatis via Telegram
         </li>
       </ul>
       <InstallPrompt variant="inline" />

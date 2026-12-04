@@ -25,7 +25,7 @@ export function VoluntaryDonationForm({ categories }: { categories: Array<{ id: 
       <input type="hidden" name="amount" value={amount || ""} />
 
       <fieldset>
-        <legend className="mb-2 text-base font-semibold text-slate-800">Jenis donasi *</legend>
+        <legend className="mb-2 text-base font-semibold text-slate-800">Jenis infaq *</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {categories.map((c, i) => (
             <label key={c.id} className="cursor-pointer">
@@ -54,7 +54,7 @@ export function VoluntaryDonationForm({ categories }: { categories: Array<{ id: 
           <div className="relative mt-3">
             <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center font-semibold text-slate-500">Rp</span>
             <input
-              aria-label="Jumlah donasi"
+              aria-label="Jumlah infaq"
               inputMode="numeric"
               autoComplete="off"
               autoFocus
@@ -89,7 +89,7 @@ export function VoluntaryDonationForm({ categories }: { categories: Array<{ id: 
       <TextAreaField label="Catatan (opsional)" name="note" rows={2} maxLength={300} placeholder="Contoh: Transfer a.n. Ahmad, tgl 10/11" />
 
       <SubmitButton size="lg" pendingText="Mengirim…" disabled={amount < 1000}>
-        Kirim Donasi
+        Kirim Infaq
       </SubmitButton>
     </ActionForm>
   );

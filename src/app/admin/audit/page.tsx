@@ -14,7 +14,7 @@ const ENTITIES = [
   { key: "transactions", label: "Transaksi" },
   { key: "financial_reports", label: "Laporan" },
   { key: "donation_periods", label: "Pembayaran" },
-  { key: "donor_subscriptions", label: "Donatur" },
+  { key: "donor_subscriptions", label: "Penyumbang" },
   { key: "events", label: "Agenda" },
   { key: "profiles", label: "Role" },
   { key: "site_settings", label: "Pengaturan" },

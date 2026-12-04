@@ -31,7 +31,7 @@ export function GuidePage() {
               <span>{GUIDE.pages} halaman</span>
               <span>{GUIDE.size}</span>
             </p>
-            <p className="mt-3 text-slate-700">Untuk donatur dan jamaah: daftar akun, mengatur donasi rutin, cara membayar, konfirmasi, hingga melihat laporan keuangan masjid.</p>
+            <p className="mt-3 text-slate-700">Untuk penyumbang dan jamaah: daftar akun, mengatur infaq rutin, cara membayar, konfirmasi, hingga melihat laporan keuangan masjid.</p>
 
             <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <a

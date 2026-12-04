@@ -21,8 +21,8 @@ export function VoluntaryActions({ donation, categories }: { donation: Donation;
           <ConfirmButton
             label={<><BadgeCheck className="size-4" aria-hidden /> Verifikasi</>}
             size="sm"
-            title="Verifikasi donasi ini?"
-            message={<p>Pastikan dana sudah masuk. Donasi akan otomatis dicatat sebagai pemasukan tanpa nama donatur. Nominal: <b>{formatRupiah(donation.amount)}</b>.</p>}
+            title="Verifikasi infaq ini?"
+            message={<p>Pastikan dana sudah masuk. Infaq akan otomatis dicatat sebagai pemasukan tanpa nama penyumbang. Nominal: <b>{formatRupiah(donation.amount)}</b>.</p>}
             confirmLabel="Ya, Dana Sudah Masuk"
           >
             <div className="space-y-4">
@@ -58,8 +58,8 @@ export function VoluntaryActions({ donation, categories }: { donation: Donation;
             label={<><XCircle className="size-4" aria-hidden /> Tolak</>}
             variant="secondary"
             size="sm"
-            title="Tolak donasi ini?"
-            message={<p>Dana belum ditemukan atau data tidak sesuai. Alasan akan terlihat oleh donatur.</p>}
+            title="Tolak infaq ini?"
+            message={<p>Dana belum ditemukan atau data tidak sesuai. Alasan akan terlihat oleh penyumbang.</p>}
             confirmLabel="Tolak"
           >
             <TextAreaField label="Alasan" name="admin_note" rows={2} maxLength={300} required defaultValue="" />

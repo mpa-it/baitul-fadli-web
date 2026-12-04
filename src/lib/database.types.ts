@@ -375,14 +375,14 @@ isOneToOne: true
                   ]
                 },"voluntary_donations": {
                   Row: {
-                    "account_id": string,"admin_note": string | null,"amount": number,"category_id": string,"created_at": string,"donor_note": string | null,"id": string,"status": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
+                    "account_id": string,"admin_note": string | null,"amount": number,"category_id": string,"created_at": string,"donor_note": string | null,"id": string,"paid_on": string | null,"status": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id": string,"admin_note"?: string | null,"amount": number,"category_id": string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"status"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "account_id": string,"admin_note"?: string | null,"amount": number,"category_id": string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"status"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "account_id"?: string,"admin_note"?: string | null,"amount"?: number,"category_id"?: string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"status"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "account_id"?: string,"admin_note"?: string | null,"amount"?: number,"category_id"?: string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"status"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -520,7 +520,7 @@ isOneToOne: false
 { Args: { "p_account": string,"p_note"?: string,"p_paid_on"?: string,"p_periods": number }; Returns: string[]
                            },
 "submit_voluntary_donation":
-{ Args: { "p_account": string,"p_amount": number,"p_category_id": string,"p_note"?: string }; Returns: string
+{ Args: { "p_account": string,"p_amount": number,"p_category_id": string,"p_note"?: string,"p_paid_on"?: string }; Returns: string
                            },
 "unpublish_report":
 { Args: { "p_reason": string,"p_report_id": string }; Returns: undefined

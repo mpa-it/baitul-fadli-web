@@ -101,7 +101,7 @@ export default async function PrintReportPage({ params }: { params: Promise<{ id
               <span className="amount">{formatRupiah(report.opening_balance)}</span>
             </div>
             <div className="row in">
-              <span className="label">Pemasukan<span className="sub">Donasi, infaq, shodaqoh &amp; lainnya</span></span>
+              <span className="label">Pemasukan<span className="sub">Infaq, infaq, shodaqoh &amp; lainnya</span></span>
               <span className="amount">+ {formatRupiah(report.total_income)}</span>
             </div>
             <div className="row out">

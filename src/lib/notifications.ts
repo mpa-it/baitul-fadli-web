@@ -22,8 +22,8 @@ export function reminderMessage(p: {
   const greeting = p.fullName ? `Bapak/Ibu <b>${escapeHtml(p.fullName)}</b>` : "Bapak/Ibu";
   const intro =
     p.kind === "followup"
-      ? `Ini <b>pengingat kedua</b> donasi rutin ${escapeHtml(p.mosqueName)}. Mohon abaikan bila sudah membayar.`
-      : `Ini pengingat donasi rutin ${escapeHtml(p.mosqueName)}.`;
+      ? `Ini <b>pengingat kedua</b> infaq rutin ${escapeHtml(p.mosqueName)}. Mohon abaikan bila sudah membayar.`
+      : `Ini pengingat infaq rutin ${escapeHtml(p.mosqueName)}.`;
   return [
     `Assalamu'alaikum, ${greeting} 🙏`,
     "",
@@ -34,8 +34,8 @@ export function reminderMessage(p: {
     `• Jatuh tempo: ${escapeHtml(formatDate(p.dueDate, { weekday: true }))}`,
     "",
     p.paymentInfo ? `<b>Cara pembayaran:</b>\n${escapeHtml(p.paymentInfo)}\n` : null,
-    `Setelah transfer, mohon tekan tombol <b>"Saya Sudah Bayar"</b> di halaman akun Anda:`,
-    `${publicEnv.siteUrl}/akun`,
+    `Setelah transfer, mohon buka menu <b>"Konfirmasi Transfer"</b> di aplikasi dan isi tanggal transfernya:`,
+    `${publicEnv.siteUrl}/akun/konfirmasi`,
     "",
     "Jazakumullahu khairan. Semoga Allah membalas dengan keberkahan.",
   ]
@@ -61,7 +61,7 @@ export type ReminderRunResult = {
   skipped: number;
   sendingWindow: boolean;
   weeklyDraftId: string | null;
-  /** true bila program donasi rutin belum dimulai (tagihan & pengingat belum dibuat). */
+  /** true bila program infaq rutin belum dimulai (tagihan & pengingat belum dibuat). */
   beforeStart: boolean;
 };
 
@@ -142,7 +142,7 @@ export async function runDailyReminders(opts: { force?: boolean } = {}): Promise
         paymentInfo: site.paymentInfo,
         kind: c.kind as Kind,
       }),
-      { buttonText: "Buka Halaman Donasi", buttonUrl: `${publicEnv.siteUrl}/akun` },
+      { buttonText: "Konfirmasi Transfer", buttonUrl: `${publicEnv.siteUrl}/akun/konfirmasi` },
     );
     if (send.ok) {
       result.sent++;
@@ -188,7 +188,7 @@ export async function sendManualReminder(periodId: string, adminId: string): Pro
   if (period.status === "paid") return { ok: false, message: "Tagihan ini sudah lunas." };
 
   const { data: link } = await supabase.from("telegram_links").select("chat_id").eq("user_id", period.user_id).maybeSingle();
-  if (!link) return { ok: false, message: "Donatur belum menghubungkan Telegram." };
+  if (!link) return { ok: false, message: "Penyumbang belum menghubungkan Telegram." };
 
   const sixHoursAgo = new Date(Date.now() - 6 * 3600_000).toISOString();
   const { count } = await supabase
@@ -212,7 +212,7 @@ export async function sendManualReminder(periodId: string, adminId: string): Pro
       paymentInfo: site.paymentInfo,
       kind: "manual",
     }),
-    { buttonText: "Buka Halaman Donasi", buttonUrl: `${publicEnv.siteUrl}/akun` },
+    { buttonText: "Konfirmasi Transfer", buttonUrl: `${publicEnv.siteUrl}/akun/konfirmasi` },
   );
   await supabase.from("reminder_logs").insert({
     period_id: periodId,
@@ -245,11 +245,11 @@ export async function notifyAdminsPaymentConfirmed(periodId: string) {
       .eq("profiles.role", "admin");
     const text = [
       "🔔 <b>Konfirmasi pembayaran baru</b>",
-      `Donatur: ${escapeHtml(period.profiles?.full_name ?? "-")}`,
+      `Penyumbang: ${escapeHtml(period.profiles?.full_name ?? "-")}`,
       `Periode: ${escapeHtml(formatPeriodKey(period.period_key))}`,
       `Nominal tagihan: ${escapeHtml(formatRupiah(period.amount))}`,
       period.paid_amount != null
-        ? `Dikonfirmasi donatur: <b>${escapeHtml(formatRupiah(period.paid_amount))}</b> (${period.paid_account === "cash" ? "tunai" : "transfer BSI"})`
+        ? `Dikonfirmasi penyumbang: <b>${escapeHtml(formatRupiah(period.paid_amount))}</b> (${period.paid_account === "cash" ? "tunai" : "transfer BSI"})`
         : null,
       "",
       "Silakan cek rekening masjid lalu verifikasi di dashboard admin.",
@@ -265,7 +265,7 @@ export async function notifyAdminsPaymentConfirmed(periodId: string) {
   }
 }
 
-/** Ucapan terima kasih ke donatur setelah pembayaran diverifikasi. */
+/** Ucapan terima kasih ke penyumbang setelah pembayaran diverifikasi. */
 export async function notifyDonorPaymentVerified(periodId: string) {
   if (!serverEnv.telegramConfigured()) return;
   try {
@@ -282,7 +282,7 @@ export async function notifyDonorPaymentVerified(periodId: string) {
     await sendTelegramMessage(
       link.chat_id,
       [
-        `✅ Pembayaran donasi Anda telah <b>diverifikasi</b>.`,
+        `✅ Pembayaran infaq Anda telah <b>diverifikasi</b>.`,
         "",
         `• Periode: <b>${escapeHtml(formatPeriodKey(period.period_key))}</b>`,
         `• Nominal: <b>${escapeHtml(formatRupiah(period.paid_amount ?? period.amount))}</b>`,
@@ -295,7 +295,7 @@ export async function notifyDonorPaymentVerified(periodId: string) {
   }
 }
 
-/** Beri tahu admin bahwa ada donasi sukarela baru yang menunggu verifikasi. */
+/** Beri tahu admin bahwa ada infaq sukarela baru yang menunggu verifikasi. */
 export async function notifyAdminsVoluntary(donationId: string) {
   if (!serverEnv.telegramConfigured()) return;
   try {
@@ -308,8 +308,8 @@ export async function notifyAdminsVoluntary(donationId: string) {
     if (!d) return;
     const { data: admins } = await supabase.from("telegram_links").select("chat_id, profiles!inner(role)").eq("profiles.role", "admin");
     const text = [
-      "🔔 <b>Donasi sukarela baru</b>",
-      `Donatur: ${escapeHtml(d.profiles?.full_name ?? "-")}`,
+      "🔔 <b>Infaq sukarela baru</b>",
+      `Penyumbang: ${escapeHtml(d.profiles?.full_name ?? "-")}`,
       `Jenis: ${escapeHtml(d.categories?.name ?? "-")}`,
       `Nominal: <b>${escapeHtml(formatRupiah(d.amount))}</b> (${d.account_id === "cash" ? "tunai" : "transfer BSI"})`,
       "",
@@ -323,7 +323,7 @@ export async function notifyAdminsVoluntary(donationId: string) {
   }
 }
 
-/** Ucapan terima kasih ke donatur setelah donasi sukarela diverifikasi. */
+/** Ucapan terima kasih ke penyumbang setelah infaq sukarela diverifikasi. */
 export async function notifyDonorVoluntaryVerified(donationId: string) {
   if (!serverEnv.telegramConfigured()) return;
   try {
@@ -340,7 +340,7 @@ export async function notifyDonorVoluntaryVerified(donationId: string) {
     await sendTelegramMessage(
       link.chat_id,
       [
-        `✅ ${escapeHtml(d.categories?.name ?? "Donasi")} Anda telah <b>diverifikasi</b>.`,
+        `✅ ${escapeHtml(d.categories?.name ?? "Infaq")} Anda telah <b>diverifikasi</b>.`,
         "",
         `• Nominal: <b>${escapeHtml(formatRupiah(d.amount))}</b>`,
         "",
@@ -385,7 +385,7 @@ export async function notifyEventPublished(eventId: string) {
   }
 }
 
-/** Beri tahu admin: donatur menyetor di luar jadwal (di muka / tanggal tidak sesuai tagihan). */
+/** Beri tahu admin: penyumbang menyetor di luar jadwal (di muka / tanggal tidak sesuai tagihan). */
 export async function notifyAdminsOffSchedule(periodIds: string[]) {
   if (!serverEnv.telegramConfigured() || !periodIds.length) return;
   try {
@@ -400,7 +400,7 @@ export async function notifyAdminsOffSchedule(periodIds: string[]) {
     const first = rows[0];
     const text = [
       "🔔 <b>Setoran di luar jadwal</b>",
-      `Donatur: ${escapeHtml(first.profiles?.full_name ?? "-")}`,
+      `Penyumbang: ${escapeHtml(first.profiles?.full_name ?? "-")}`,
       `Periode: ${escapeHtml(rows.map((r) => formatPeriodKey(r.period_key)).join(", "))}`,
       `Total: <b>${escapeHtml(formatRupiah(total))}</b> (${first.paid_account === "cash" ? "tunai" : "transfer BSI"})`,
       first.paid_on ? `Tanggal setor: ${escapeHtml(formatDate(first.paid_on))}` : null,

@@ -138,7 +138,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
                       <span>{formatDate(t.transaction_date, { short: true })}</span>
                       <Badge tone={t.type === "income" ? "success" : "danger"}>{t.categories?.name}</Badge>
                       <Badge tone={t.account_id === "bsi" ? "info" : "neutral"}>{ACCOUNT_SHORT[t.account_id] ?? t.account_id}</Badge>
-                      {t.donation_period_id && <Badge tone="info">Otomatis · Donatur</Badge>}
+                      {t.donation_period_id && <Badge tone="info">Otomatis · Penyumbang</Badge>}
                       {lockedRow && (
                         <Badge tone="neutral">
                           <Lock className="size-3.5" aria-hidden /> Terkunci

@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { getDonorData } from "@/lib/queries/donor";
 import { formatDate, formatDateTime, formatPeriodKey, formatRupiah } from "@/lib/format";
 
-export const metadata = { title: "Riwayat Donasi" };
+export const metadata = { title: "Riwayat Infaq" };
 
 export default async function HistoryPage() {
   const user = await requireUser("/akun/riwayat");
@@ -15,16 +15,16 @@ export default async function HistoryPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Riwayat Donasi" description="Seluruh tagihan dan status pembayaran Anda." />
+      <PageHeader title="Riwayat Infaq" description="Seluruh tagihan dan status pembayaran Anda." />
       <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard label="Total Donasi Terverifikasi" value={formatRupiah(totalPaid)} tone="brand" />
+        <StatCard label="Total Infaq Terverifikasi" value={formatRupiah(totalPaid)} tone="brand" />
         <StatCard label="Jumlah Periode Lunas" value={`${paid.length} dari ${periods.length}`} />
       </div>
       {periods.length === 0 ? (
         <EmptyState
           title="Belum ada riwayat"
-          description="Tagihan pertama akan muncul saat jadwal donasi Anda tiba."
-          action={<LinkButton href="/akun/donasi">Atur Donasi</LinkButton>}
+          description="Tagihan pertama akan muncul saat jadwal infaq Anda tiba."
+          action={<LinkButton href="/akun/donasi">Atur Infaq</LinkButton>}
         />
       ) : (
         <ul className="space-y-3">

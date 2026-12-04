@@ -65,8 +65,8 @@ export default async function AdminDashboard() {
         <Link href="/admin/donasi-lain" className="flex items-center gap-4 rounded-xl border border-sky-400 bg-sky-50 p-5 hover:bg-sky-100">
           <HandHeart className="size-8 shrink-0 text-sky-700" aria-hidden />
           <div>
-            <p className="text-base font-bold text-sky-900">{voluntaryWaiting} donasi sukarela menunggu verifikasi</p>
-            <p className="text-sky-800">Shodaqoh / infaq / wakaf dari donatur →</p>
+            <p className="text-base font-bold text-sky-900">{voluntaryWaiting} infaq sukarela menunggu verifikasi</p>
+            <p className="text-sky-800">Shodaqoh / infaq / wakaf dari penyumbang →</p>
           </div>
         </Link>
       )}
@@ -94,16 +94,16 @@ export default async function AdminDashboard() {
       </section>
 
       <section aria-labelledby="don">
-        <h2 id="don" className="mb-3 text-lg font-bold">Donatur Tetap · {month}</h2>
+        <h2 id="don" className="mb-3 text-lg font-bold">Penyumbang Tetap · {month}</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Donatur Aktif" value={s.active_donors ?? 0} icon={<Users className="size-4" />} />
-          <StatCard label="Sudah Berdonasi" value={s.donors_paid_month ?? 0} tone="success" hint="Semua tagihan bulan ini lunas" />
-          <StatCard label="Belum Berdonasi" value={s.donors_unpaid_month ?? 0} tone="danger" hint="Ada tagihan belum lunas" />
+          <StatCard label="Penyumbang Aktif" value={s.active_donors ?? 0} icon={<Users className="size-4" />} />
+          <StatCard label="Sudah Berinfaq" value={s.donors_paid_month ?? 0} tone="success" hint="Semua tagihan bulan ini lunas" />
+          <StatCard label="Belum Berinfaq" value={s.donors_unpaid_month ?? 0} tone="danger" hint="Ada tagihan belum lunas" />
           <StatCard label="Belum Jatuh Tempo" value={s.donors_not_due_month ?? 0} tone="neutral" hint="Tagihan bulan ini belum terbentuk" />
         </div>
         <div className="mt-3 flex flex-wrap gap-3">
           <LinkButton href="/admin/donatur?filter=unpaid" variant="secondary" size="sm">
-            Lihat donatur yang belum membayar
+            Lihat penyumbang yang belum membayar
           </LinkButton>
         </div>
       </section>

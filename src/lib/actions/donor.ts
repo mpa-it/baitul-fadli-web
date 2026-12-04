@@ -55,25 +55,9 @@ export async function saveSubscriptionAction(_: ActionState, formData: FormData)
   revalidatePath("/akun", "layout");
   return success(
     existing
-      ? "Pengaturan donasi berhasil diperbarui."
-      : "Alhamdulillah, Anda telah terdaftar sebagai donatur tetap. Jazakumullahu khairan!",
+      ? "Pengaturan infaq berhasil diperbarui."
+      : "Alhamdulillah, Anda telah terdaftar sebagai penyumbang tetap. Jazakumullahu khairan!",
   );
-}
-
-export async function setSubscriptionStatusAction(_: ActionState, formData: FormData): Promise<ActionState> {
-  const user = await getCurrentUser();
-  if (!user) return NOT_LOGGED_IN;
-  const status = String(formData.get("status"));
-  if (!["active", "paused", "stopped"].includes(status)) return failure("Status tidak valid.");
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("donor_subscriptions")
-    .update({ status: status as "active" | "paused" | "stopped" })
-    .eq("user_id", user.id);
-  if (error) return failure(dbErrorMessage(error));
-  revalidatePath("/akun", "layout");
-  const label = { active: "diaktifkan kembali", paused: "dijeda", stopped: "dihentikan" }[status];
-  return success(`Donasi rutin berhasil ${label}.`);
 }
 
 export async function confirmPaymentAction(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -95,7 +79,7 @@ export async function confirmPaymentAction(_: ActionState, formData: FormData): 
   after(() => notifyAdminsPaymentConfirmed(parsed.data.period_id));
   revalidatePath("/akun", "layout");
   // Kartu tagihan akan hilang setelah status berubah, jadi tampilkan pesan di halaman tujuan.
-  redirect("/akun?konfirmasi=1");
+  redirect(formData.get("via") === "konfirmasi" ? "/akun/konfirmasi?terkirim=1" : "/akun?konfirmasi=1");
 }
 
 export async function submitOffSchedulePaymentAction(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -113,7 +97,7 @@ export async function submitOffSchedulePaymentAction(_: ActionState, formData: F
   if (error) return failure(dbErrorMessage(error));
   if (ids?.length) after(() => notifyAdminsOffSchedule(ids));
   revalidatePath("/akun", "layout");
-  redirect("/akun/setor?terkirim=1");
+  redirect("/akun/konfirmasi?terkirim=1");
 }
 
 export async function submitVoluntaryDonationAction(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -122,16 +106,29 @@ export async function submitVoluntaryDonationAction(_: ActionState, formData: Fo
   const parsed = voluntaryDonationSchema.safeParse(formObject(formData));
   if (!parsed.success) return validationFailure(parsed.error);
   const supabase = await createClient();
-  const { data: id, error } = await supabase.rpc("submit_voluntary_donation", {
+  const args = {
     p_category_id: parsed.data.category_id,
     p_amount: parsed.data.amount,
     p_account: parsed.data.account,
     p_note: parsed.data.note ?? undefined,
-  });
+  };
+  let { data: id, error } = await supabase.rpc("submit_voluntary_donation", { ...args, p_paid_on: parsed.data.paid_on ?? undefined });
+  // Database lama (belum ada parameter tanggal setor): ulangi tanpa tanggal setor.
+  if (error?.code === "PGRST202") ({ data: id, error } = await supabase.rpc("submit_voluntary_donation", args));
   if (error) return failure(dbErrorMessage(error));
   if (id) after(() => notifyAdminsVoluntary(id));
   revalidatePath("/akun/donasi-lain");
-  redirect("/akun/donasi-lain?terkirim=1");
+  redirect(formData.get("via") === "konfirmasi" ? "/akun/konfirmasi?terkirim=1" : "/akun/donasi-lain?terkirim=1");
+}
+
+/** Satu pintu "Konfirmasi Transfer": meneruskan ke alur yang sesuai dengan jenis transfer. */
+export async function submitTransferConfirmationAction(prev: ActionState, formData: FormData): Promise<ActionState> {
+  formData.set("via", "konfirmasi");
+  const kind = formData.get("kind");
+  if (kind === "bill") return confirmPaymentAction(prev, formData);
+  if (kind === "advance") return submitOffSchedulePaymentAction(prev, formData);
+  if (kind === "other") return submitVoluntaryDonationAction(prev, formData);
+  return failure("Pilih untuk apa transfer Anda.");
 }
 
 export async function createTelegramLinkAction(): Promise<ActionState & { url?: string }> {
@@ -157,7 +154,7 @@ export async function unlinkTelegramAction(): Promise<ActionState> {
 
 /**
  * Hapus akun (hak pengguna atas data pribadinya — UU PDP).
- * Dihapus: profil, nomor HP, pengaturan donasi, riwayat tagihan, tautan
+ * Dihapus: profil, nomor HP, pengaturan infaq, riwayat tagihan, tautan
  * Telegram, foto bukti transfer. Tetap ada (anonim): transaksi pemasukan
  * masjid, karena bagian dari pembukuan yang sudah dilaporkan ke jamaah.
  */

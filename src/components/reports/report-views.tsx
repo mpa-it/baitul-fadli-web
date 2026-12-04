@@ -5,7 +5,7 @@ import { ReportSummary } from "@/components/public/finance";
 import { formatDate, formatDateTime, formatRupiah } from "@/lib/format";
 import type { ReportRow } from "@/lib/queries/public";
 
-/** Daftar laporan terbit — dipakai halaman publik (/keuangan) dan donatur (/akun/laporan). */
+/** Daftar laporan terbit — dipakai halaman publik (/keuangan) dan penyumbang (/akun/laporan). */
 export function ReportList({ reports, basePath }: { reports: ReportRow[]; basePath: string }) {
   return (
     <div>

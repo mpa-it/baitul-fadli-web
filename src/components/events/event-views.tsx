@@ -51,7 +51,7 @@ export function EventCard({ event: e, basePath }: { event: EventRow; basePath: s
   );
 }
 
-/** Halaman daftar acara (publik & donatur). */
+/** Halaman daftar acara (publik & penyumbang). */
 export function EventsList({ upcoming, info = [], past, basePath }: { upcoming: EventRow[]; info?: EventRow[]; past: EventRow[]; basePath: string }) {
   return (
     <div className="space-y-6">

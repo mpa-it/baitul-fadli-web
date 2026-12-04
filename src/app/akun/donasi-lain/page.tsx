@@ -10,7 +10,7 @@ import { getSiteSettings } from "@/lib/queries/public";
 import { ACCOUNT_LABEL } from "@/lib/accounts";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 
-export const metadata = { title: "Shodaqoh / Donasi Lain" };
+export const metadata = { title: "Shodaqoh / Infaq Lain" };
 
 const STATUS: Record<string, { label: string; tone: "warning" | "success" | "danger" }> = {
   awaiting_verification: { label: "Menunggu Verifikasi", tone: "warning" },
@@ -37,10 +37,10 @@ export default async function VoluntaryDonationPage({ searchParams }: { searchPa
     <div className="space-y-6">
       {terkirim && (
         <div role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-base text-emerald-900">
-          Terima kasih. Donasi Anda sudah kami terima dan akan diverifikasi pengurus. Jazakumullahu khairan.
+          Terima kasih. Infaq Anda sudah kami terima dan akan diverifikasi pengurus. Jazakumullahu khairan.
         </div>
       )}
-      <PageHeader title="Shodaqoh / Donasi Lain" description="Berbagi di luar donasi rutin. Tidak terikat tagihan dan bisa kapan saja." />
+      <PageHeader title="Shodaqoh / Infaq Lain" description="Berbagi di luar infaq rutin. Tidak terikat tagihan dan bisa kapan saja." />
       <PaymentInfo text={settings.payment_info} />
       <Link href="/akun/cara-berdonasi" className="inline-block font-semibold text-brand-800 underline underline-offset-4">
         Lihat QRIS &amp; nomor rekening →
@@ -49,14 +49,14 @@ export default async function VoluntaryDonationPage({ searchParams }: { searchPa
         {categories?.length ? (
           <VoluntaryDonationForm categories={categories} />
         ) : (
-          <p className="text-slate-600">Belum ada jenis donasi yang dibuka. Silakan hubungi pengurus masjid.</p>
+          <p className="text-slate-600">Belum ada jenis infaq yang dibuka. Silakan hubungi pengurus masjid.</p>
         )}
       </Card>
 
       {mine && mine.length > 0 && (
         <section aria-labelledby="riwayat-lain" className="space-y-3">
           <h2 id="riwayat-lain" className="flex items-center gap-2 text-lg font-bold">
-            <HandHeart className="size-5 text-brand-700" aria-hidden /> Donasi Saya
+            <HandHeart className="size-5 text-brand-700" aria-hidden /> Infaq Saya
           </h2>
           <ul className="space-y-3">
             {mine.map((d) => {

@@ -66,7 +66,7 @@ export default async function SettingsPage() {
             rows={4}
             defaultValue={s?.payment_info}
             maxLength={2000}
-            hint="Tampil di halaman donasi dan di pesan pengingat Telegram. Contoh: BSI 1234567890 a.n. Masjid Baitul Fadli"
+            hint="Tampil di halaman infaq dan di pesan pengingat Telegram. Contoh: BSI 1234567890 a.n. Masjid Baitul Fadli"
           />
           <SubmitButton size="lg">Simpan Pengaturan</SubmitButton>
         </ActionForm>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, QrCode } from "lucide-react";
 import { DONATION_INFO as D } from "@/lib/donation-info";
 
-/** Kartu ringkas di beranda yang mengarah ke halaman Cara Berdonasi. */
+/** Kartu ringkas di beranda yang mengarah ke halaman Cara Berinfaq. */
 export function DonationNotice({ href }: { href: string }) {
   return (
     <Link
@@ -13,9 +13,9 @@ export function DonationNotice({ href }: { href: string }) {
         <QrCode className="size-6" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <h2 className="font-bold text-slate-900">Donasi rutin dimulai {D.startLabel}</h2>
-        <p className="text-sm text-slate-600">Donasi {D.window}. Lewat QRIS, transfer BSI, atau diambil tunai.</p>
-        <p className="mt-1 text-sm font-semibold text-brand-800">Lihat cara berdonasi</p>
+        <h2 className="font-bold text-slate-900">Infaq rutin dimulai {D.startLabel}</h2>
+        <p className="text-sm text-slate-600">Infaq {D.window}. Lewat QRIS, transfer BSI, atau diambil tunai.</p>
+        <p className="mt-1 text-sm font-semibold text-brand-800">Lihat cara berinfaq</p>
       </div>
       <ChevronRight className="size-5 shrink-0 text-slate-400" aria-hidden />
     </Link>

@@ -40,7 +40,7 @@ export function TelegramConnect({
           <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
           <span>
             <b>Telegram sudah terhubung</b>
-            {username ? ` (@${username})` : ""}. Pengingat donasi akan dikirim otomatis.
+            {username ? ` (@${username})` : ""}. Pengingat infaq akan dikirim otomatis.
             {linkedAt && <span className="block text-sm">Sejak {formatDateTime(linkedAt)}</span>}
           </span>
         </p>
@@ -50,7 +50,7 @@ export function TelegramConnect({
             variant="secondary"
             size="sm"
             title="Putuskan tautan Telegram?"
-            message="Anda tidak akan menerima pengingat donasi lagi sampai menghubungkan ulang."
+            message="Anda tidak akan menerima pengingat infaq lagi sampai menghubungkan ulang."
             confirmLabel="Ya, Putuskan"
           />
         </ActionForm>
@@ -61,7 +61,7 @@ export function TelegramConnect({
   return (
     <div className="space-y-4">
       <p className="text-slate-700">
-        Hubungkan akun Telegram agar Anda menerima <b>pengingat donasi otomatis</b> sesuai jadwal, dan dapat{" "}
+        Hubungkan akun Telegram agar Anda menerima <b>pengingat infaq otomatis</b> sesuai jadwal, dan dapat{" "}
         <b>memulihkan kata sandi</b> sendiri bila lupa. Pastikan aplikasi Telegram sudah terpasang di HP Anda.
       </p>
       {!url ? (

@@ -17,8 +17,8 @@ type TgMessage = {
 
 const HELP = [
   "Perintah yang tersedia:",
-  "/status — lihat status donasi Anda",
-  "/setor — setor donasi di luar jadwal (lebih awal / di muka)",
+  "/status — lihat status infaq Anda",
+  "/setor — setor infaq di luar jadwal (lebih awal / di muka)",
   "/putuskan — putuskan tautan akun",
   "/bantuan — tampilkan bantuan ini",
   "",
@@ -68,16 +68,16 @@ async function handleMessage(chatId: number, text: string, username: string | nu
             `Assalamu'alaikum, <b>${escapeHtml(linked.full_name || "Bapak/Ibu")}</b> 🙏`,
             "",
             "✅ Akun Anda berhasil terhubung dengan bot Masjid Baitul Fadli.",
-            "Pengingat donasi akan dikirim otomatis ke sini sesuai jadwal Anda.",
+            "Pengingat infaq akan dikirim otomatis ke sini sesuai jadwal Anda.",
             "",
-            "Silakan kembali ke website untuk melihat status donasi.",
+            "Silakan kembali ke website untuk melihat status infaq.",
           ].join("\n"),
         );
       } else {
         // Tombol "Start" lama ditekan lagi setelah akun terhubung: bukan kesalahan.
         const { data: existing } = await supabase.from("telegram_links").select("user_id").eq("chat_id", chatId).maybeSingle();
         if (existing) {
-          await sendTelegramMessage(chatId, "✅ Akun Telegram ini sudah terhubung. Anda akan menerima pengingat dan kabar acara masjid di sini.\n\nKetik /status untuk melihat status donasi.");
+          await sendTelegramMessage(chatId, "✅ Akun Telegram ini sudah terhubung. Anda akan menerima pengingat dan kabar acara masjid di sini.\n\nKetik /status untuk melihat status infaq.");
           return;
         }
         await sendTelegramMessage(
@@ -97,8 +97,8 @@ async function handleMessage(chatId: number, text: string, username: string | nu
   if (cmd === "/setor") {
     await sendTelegramMessage(
       chatId,
-      "Donasi boleh disetor kapan saja: lebih awal, terlambat, atau bayar di muka beberapa bulan sekaligus.\n\nCatat setoran Anda di sini agar pengurus dapat memverifikasinya.",
-      { buttonText: "Setor Donasi di Luar Jadwal", buttonUrl: `${publicEnv.siteUrl}/akun/setor` },
+      "Infaq boleh disetor kapan saja: lebih awal, terlambat, atau bayar di muka beberapa bulan sekaligus.\n\nCatat setoran Anda di sini agar pengurus dapat memverifikasinya.",
+      { buttonText: "Setor Infaq di Luar Jadwal", buttonUrl: `${publicEnv.siteUrl}/akun/konfirmasi?jenis=muka` },
     );
     return;
   }
@@ -123,11 +123,11 @@ async function handleMessage(chatId: number, text: string, username: string | nu
         .limit(3),
     ]);
     if (!sub) {
-      await sendTelegramMessage(chatId, `Anda belum terdaftar sebagai donatur tetap.\nDaftar di: ${publicEnv.siteUrl}/akun/donasi`);
+      await sendTelegramMessage(chatId, `Anda belum terdaftar sebagai penyumbang tetap.\nDaftar di: ${publicEnv.siteUrl}/akun/donasi`);
       return;
     }
     const lines = [
-      "<b>Status donasi Anda</b>",
+      "<b>Status infaq Anda</b>",
       `• Nominal: ${escapeHtml(formatRupiah(sub.amount))} (${FREQUENCY_LABEL[sub.frequency]})`,
       `• Jadwal: ${escapeHtml(scheduleLabel(sub))}`,
       "",

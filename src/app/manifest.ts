@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Masjid Baitul Fadli",
     short_name: "Baitul Fadli",
-    description: "Informasi, agenda, transparansi keuangan, dan donasi rutin Masjid Baitul Fadli.",
+    description: "Informasi, agenda, transparansi keuangan, dan infaq rutin Masjid Baitul Fadli.",
     lang: "id-ID",
     start_url: "/?source=pwa",
     scope: "/",
@@ -21,7 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Akun Donatur", url: "/akun", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Akun Penyumbang", url: "/akun", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Buku Panduan", url: "/panduan", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Laporan Keuangan", url: "/keuangan", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],

@@ -61,7 +61,7 @@ export default async function TransactionDetailPage({ params }: { params: Promis
       )}
       {tx.donation_period_id && (
         <p className="rounded-xl border border-sky-300 bg-sky-50 p-4 text-sky-900">
-          Transaksi ini dibuat otomatis saat verifikasi pembayaran donatur tetap.
+          Transaksi ini dibuat otomatis saat verifikasi pembayaran penyumbang tetap.
         </p>
       )}
       <Card>
@@ -94,7 +94,7 @@ export default async function TransactionDetailPage({ params }: { params: Promis
             label="Batalkan Verifikasi & Hapus Transaksi"
             variant="danger"
             title="Batalkan verifikasi pembayaran ini?"
-            message="Transaksi pemasukan ini akan dihapus dan status tagihan donatur kembali menjadi “Belum Dibayar”. Alasan pembatalan tercatat di log aktivitas."
+            message="Transaksi pemasukan ini akan dihapus dan status tagihan penyumbang kembali menjadi “Belum Dibayar”. Alasan pembatalan tercatat di log aktivitas."
             confirmLabel="Ya, Batalkan & Hapus"
           >
             <TextAreaField label="Alasan" name="reason" rows={2} required defaultValue="" placeholder="Contoh: transaksi uji coba" />

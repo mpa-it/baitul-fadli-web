@@ -1,6 +1,6 @@
-/** Buku Panduan Donatur (PDF). Perbarui nilai ini bila berkas di public/panduan/ diganti. */
+/** Buku Panduan Penyumbang (PDF). Perbarui nilai ini bila berkas di public/panduan/ diganti. */
 export const GUIDE = {
-  title: "Buku Panduan Donatur",
+  title: "Buku Panduan Penyumbang",
   pdf: "/panduan/Panduan-Donatur-MBF.pdf",
   shortPdf: "/panduan.pdf",
   cover: "/images/panduan-cover.jpg",
@@ -11,10 +11,10 @@ export const GUIDE = {
     ["Membuka dan memasang aplikasi", 3],
     ["Membuat akun dan masuk", 4],
     ["Mengenal halaman Beranda", 5],
-    ["Mengatur donasi rutin", 6],
+    ["Mengatur infaq rutin", 6],
     ["Cara membayar: QRIS, transfer, tunai", 7],
     ["Konfirmasi: tombol “Saya Sudah Bayar”", 8],
-    ["Shodaqoh / Donasi Lain", 9],
+    ["Shodaqoh / Infaq Lain", 9],
     ["Riwayat dan laporan keuangan", 10],
     ["Profil, Telegram, dan keamanan akun", 11],
     ["Pertanyaan yang sering diajukan", 12],

@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { deleteProgramAction, saveProgramAction } from "@/lib/actions/admin-content";
 
-export const metadata = { title: "Program Donasi" };
+export const metadata = { title: "Program Infaq" };
 
 export default async function ProgramsPage() {
   await requireAdmin();
@@ -14,7 +14,7 @@ export default async function ProgramsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Program Donasi" description="Program yang aktif tampil di halaman publik." />
+      <PageHeader title="Program Infaq" description="Program yang aktif tampil di halaman publik." />
       <Card>
         <h2 className="mb-4 text-lg font-bold">Tambah Program</h2>
         <ActionForm action={saveProgramAction} className="space-y-4" resetOnSuccess>

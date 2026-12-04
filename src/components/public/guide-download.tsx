@@ -1,6 +1,6 @@
 import { BookOpen, Download } from "lucide-react";
 
-/** Tautan unduh buku panduan donatur (PDF). */
+/** Tautan unduh buku panduan penyumbang (PDF). */
 export function GuideDownload() {
   return (
     <section className="rounded-2xl border border-slate-200 border-l-4 border-l-accent-500 bg-white p-5 shadow-sm">

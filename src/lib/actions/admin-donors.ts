@@ -69,7 +69,7 @@ export async function adminSetSubscriptionStatusAction(_: ActionState, formData:
   const { error } = await supabase.from("donor_subscriptions").update({ status: status.data }).eq("id", id.data);
   if (error) return failure(dbErrorMessage(error));
   revalidatePath("/admin/donatur", "layout");
-  return success("Status donatur diperbarui.");
+  return success("Status penyumbang diperbarui.");
 }
 
 export async function setUserRoleAction(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -89,7 +89,7 @@ export async function generatePeriodsAction(): Promise<ActionState> {
   if (!(await getAdminOrNull())) return FORBIDDEN;
   const supabase = await createClient();
   if (!programStarted(jakartaToday(), process.env.DONATION_START_DATE || undefined))
-    return failure(`Program donasi rutin dimulai ${DONATION_INFO.startLabel}. Tagihan belum dibuat.`);
+    return failure(`Program infaq rutin dimulai ${DONATION_INFO.startLabel}. Tagihan belum dibuat.`);
   const { data, error } = await supabase.rpc("generate_donation_periods", {});
   if (error) return failure(dbErrorMessage(error));
   revalidatePath("/admin", "layout");
@@ -102,7 +102,7 @@ export async function runRemindersNowAction(): Promise<ActionState> {
   try {
     const r = await runDailyReminders({ force: true });
     revalidatePath("/admin", "layout");
-    if (r.beforeStart) return success(`Program donasi rutin dimulai ${DONATION_INFO.startLabel}. Tagihan dan pengingat belum dibuat.`);
+    if (r.beforeStart) return success(`Program infaq rutin dimulai ${DONATION_INFO.startLabel}. Tagihan dan pengingat belum dibuat.`);
     return success(
       `Selesai. Tagihan baru: ${r.generated}. Pengingat terkirim: ${r.sent}, gagal: ${r.failed}, dilewati: ${r.skipped}.`,
     );
@@ -153,7 +153,7 @@ export async function adminResetPasswordAction(userId: string): Promise<ActionSt
 }
 
 /**
- * Admin menghapus akun donatur/pengguna (mis. atas permintaan donatur yang tidak
+ * Admin menghapus akun donatur/pengguna (mis. atas permintaan penyumbang yang tidak
  * bisa masuk, akun ganda, atau akun uji coba). Akun admin harus dicabut haknya dulu.
  */
 export async function adminDeleteAccountAction(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -202,5 +202,5 @@ export async function setVoluntaryStatusAction(_: ActionState, formData: FormDat
   revalidatePath("/admin", "layout");
   revalidatePath("/akun", "layout");
   const label = { awaiting_verification: "dikembalikan ke Menunggu Verifikasi", verified: "diverifikasi dan dicatat sebagai pemasukan", rejected: "ditolak" }[parsed.data.status];
-  return success(`Donasi ${label}.`);
+  return success(`Infaq ${label}.`);
 }

@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { FREQUENCY_LABEL, formatPeriodKey, formatRupiah, scheduleLabel, type PeriodStatus } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-export const metadata = { title: "Donatur Tetap" };
+export const metadata = { title: "Penyumbang Tetap" };
 
 const FILTERS = [
   { key: "all", label: "Semua" },
@@ -61,17 +61,17 @@ export default async function DonorsPage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <Flash params={sp} />
-      <PageHeader title="Donatur Tetap" description={`${subs.length} donatur ditampilkan`} />
+      <PageHeader title="Penyumbang Tetap" description={`${subs.length} penyumbang ditampilkan`} />
       <Card>
         <form method="get" className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <input type="hidden" name="filter" value={filter} />
           <label className="flex-1 space-y-1">
-            <span className="block font-semibold">Cari nama donatur</span>
+            <span className="block font-semibold">Cari nama penyumbang</span>
             <input name="q" defaultValue={q} className="block min-h-10 w-full rounded-xl border border-slate-300 px-3" />
           </label>
           <Button type="submit" variant="secondary">Cari</Button>
         </form>
-        <nav className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Filter donatur">
+        <nav className="mt-4 flex gap-2 overflow-x-auto pb-1" aria-label="Filter penyumbang">
           {FILTERS.map((f) => (
             <Link
               key={f.key}
@@ -89,7 +89,7 @@ export default async function DonorsPage({ searchParams }: { searchParams: Promi
       </Card>
 
       {!subs.length ? (
-        <EmptyState title="Tidak ada donatur pada filter ini" />
+        <EmptyState title="Tidak ada penyumbang pada filter ini" />
       ) : (
         <ul className="space-y-3">
           {subs.map((s) => {

@@ -62,7 +62,7 @@ export function ConfirmPaymentForm({ periodId, periodKey, amount, today, minDate
                 <div className="relative">
                   <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center font-semibold text-slate-500">Rp</span>
                   <input
-                    aria-label="Jumlah donasi"
+                    aria-label="Jumlah infaq"
                     inputMode="numeric"
                     autoComplete="off"
                     autoFocus
@@ -78,7 +78,7 @@ export function ConfirmPaymentForm({ periodId, periodKey, amount, today, minDate
                 {typed > 0 && typed < 1000 && <p className="mt-2 text-red-700">Minimal Rp 1.000.</p>}
                 {typed >= 1000 && diff > 0 && (
                   <p className="mt-2 rounded-xl bg-emerald-50 p-3 text-emerald-900">
-                    Lebih <b>{formatRupiah(diff)}</b> dari tagihan. Jazakumullahu khairan — seluruh jumlah dicatat sebagai donasi Anda.
+                    Lebih <b>{formatRupiah(diff)}</b> dari tagihan. Jazakumullahu khairan — seluruh jumlah dicatat sebagai infaq Anda.
                   </p>
                 )}
                 {typed >= 1000 && diff < 0 && (

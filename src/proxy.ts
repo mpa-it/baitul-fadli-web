@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   const isLoggedIn = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
 
-  // Yang sudah login tetap di area donatur (menu bawah donatur tidak dimuat ulang):
+  // Yang sudah login tetap di area penyumbang (menu bawah penyumbang tidak dimuat ulang):
   // "/" → /akun, "/keuangan[/id]" → /akun/laporan[/id], "/cara-berdonasi" → /akun/cara-berdonasi, "/panduan" → /akun/panduan, "/acara[/id]" → /akun/acara[/id].
   const eventDetail = /^\/acara\/[0-9a-f-]{36}$/i.test(path);
   if (isLoggedIn && (path === "/acara" || eventDetail || path === "/" || path === "/keuangan" || path.startsWith("/keuangan/") || path === "/cara-berdonasi" || path === "/panduan")) {

@@ -104,7 +104,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                   </div>
                   {(p.donor_confirmed_at || p.paid_amount != null || p.donor_note || proofUrls[i] || p.admin_note) && (
                     <div className="space-y-1 rounded-xl bg-slate-50 p-3 text-base">
-                      {p.donor_confirmed_at && <p>Dikonfirmasi donatur: {formatDateTime(p.donor_confirmed_at)}</p>}
+                      {p.donor_confirmed_at && <p>Dikonfirmasi penyumbang: {formatDateTime(p.donor_confirmed_at)}</p>}
                       {p.paid_on && (
                         <p className="flex flex-wrap items-center gap-2">
                           Tanggal setor: <b>{formatDate(p.paid_on)}</b>
@@ -113,7 +113,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                         </p>
                       )}
                       <PaymentDeclared billed={p.amount} paid={p.paid_amount} account={p.paid_account} />
-                      {p.donor_note && <p>Catatan donatur: “{p.donor_note}”</p>}
+                      {p.donor_note && <p>Catatan penyumbang: “{p.donor_note}”</p>}
                       {proofUrls[i] && (
                         <a href={proofUrls[i]!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand-800 underline">
                           <ExternalLink className="size-4" aria-hidden /> Lihat bukti transfer

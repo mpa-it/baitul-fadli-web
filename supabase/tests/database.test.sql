@@ -1,7 +1,7 @@
 -- Test keamanan (RLS/RBAC) dan logika bisnis. Jalankan: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(146);
+select plan(151);
 
 -- ---------------------------------------------------------------------
 -- Fixture: 3 user (admin, donatur A, donatur B)
@@ -459,6 +459,26 @@ select is(public.generate_donation_periods(public.jakarta_today() + 40) >= 0, tr
 select is((select max(c)::int from (select count(*) c from public.donation_periods where user_id = '22222222-2222-2222-2222-222222222222' group by period_key) x), 1,
   'tidak ada periode ganda');
 reset role;
+
+-- ---------------------------------------------------------------------
+-- Infaq lain: tanggal setor
+-- ---------------------------------------------------------------------
+update public.voluntary_donations set status = 'rejected' where user_id = '22222222-2222-2222-2222-222222222222' and status = 'awaiting_verification';
+select pg_temp.login('22222222-2222-2222-2222-222222222222');
+select throws_ok($$ select public.submit_voluntary_donation((select id from public.categories where name = 'Shodaqoh' and type = 'income'), 50000, 'cash', null, public.jakarta_today() + 3) $$,
+  'P0001', null, 'tanggal setor infaq lain di masa depan ditolak');
+select lives_ok($$ select public.submit_voluntary_donation((select id from public.categories where name = 'Shodaqoh' and type = 'income'), 75000, 'cash', 'uji tanggal', public.jakarta_today() - 3) $$,
+  'infaq lain dengan tanggal setor tersimpan');
+reset role;
+
+select pg_temp.login('11111111-1111-1111-1111-111111111111');
+select lives_ok($$ select public.set_voluntary_status((select id from public.voluntary_donations where donor_note = 'uji tanggal'), 'verified') $$,
+  'admin memverifikasi infaq lain bertanggal setor');
+select is((select count(*)::int from public.transactions t join public.voluntary_donations v on v.id = t.voluntary_donation_id
+  where v.donor_note = 'uji tanggal' and t.transaction_date = public.jakarta_today() - 3), 1,
+  'transaksi infaq lain memakai tanggal setor');
+reset role;
+select is((select count(*)::int from public.voluntary_donations where paid_on = public.jakarta_today() - 3), 1, 'tanggal setor infaq lain tersimpan');
 
 select * from finish();
 rollback;

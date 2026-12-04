@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <h1 className="text-xl font-bold">Masuk</h1>
-      <p className="mt-1 mb-6 text-slate-600">Masuk ke akun donatur atau akun pengurus.</p>
+      <p className="mt-1 mb-6 text-slate-600">Masuk ke akun penyumbang atau akun pengurus.</p>
       {error === "link" && (
         <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
           Tautan sudah tidak berlaku. Silakan masuk atau minta tautan baru.

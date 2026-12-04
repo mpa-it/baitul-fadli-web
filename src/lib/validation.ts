@@ -87,7 +87,7 @@ const amountSchema = z.preprocess(
 export const subscriptionSchema = z
   .object({
     amount: amountSchema.pipe(z.number().min(1000, "Nominal minimal Rp1.000.").max(1_000_000_000)),
-    frequency: z.enum(["weekly", "monthly"], { message: "Pilih jadwal donasi." }),
+    frequency: z.enum(["weekly", "monthly"], { message: "Pilih jadwal infaq." }),
     day_of_week: z.preprocess(emptyToNull, z.coerce.number().int().min(1).max(7).nullable()),
     day_of_month: z.preprocess(emptyToNull, z.coerce.number().int().min(1).max(28).nullable()),
   })
@@ -128,8 +128,11 @@ export const transactionSchema = z.object({
   account_id: z.enum(ACCOUNT_IDS, { message: "Pilih sumber dana (Kas Tunai atau Bank BSI)." }),
 });
 
+const paidOnSchema = z.preprocess(emptyToNull, dateSchema.nullable());
+
 export const voluntaryDonationSchema = z.object({
-  category_id: z.uuid("Pilih jenis donasi."),
+  paid_on: paidOnSchema,
+  category_id: z.uuid("Pilih jenis infaq."),
   amount: amountSchema.pipe(z.number().min(1000, "Nominal minimal Rp1.000.").max(1_000_000_000, "Nominal terlalu besar.")),
   account: z.enum(ACCOUNT_IDS, { message: "Pilih cara pembayaran." }),
   note: z.preprocess(emptyToNull, z.string().trim().max(300, "Catatan maksimal 300 karakter.").nullable()),
@@ -232,12 +235,10 @@ export const periodStatusSchema = z.object({
   status: z.enum(["pending", "awaiting_verification", "paid", "unpaid"]),
   admin_note: z.preprocess(emptyToNull, z.string().trim().max(300).nullable()),
   record_income: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
-  // nominal & akun akhir (opsional; default mengikuti konfirmasi donatur)
+  // nominal & akun akhir (opsional; default mengikuti konfirmasi penyumbang)
   amount: z.preprocess(emptyToNull, amountSchema.pipe(z.number().min(1000, "Nominal minimal Rp1.000.").max(1_000_000_000)).nullable()),
   account: z.preprocess(emptyToNull, z.enum(ACCOUNT_IDS).nullable()),
 });
-
-const paidOnSchema = z.preprocess(emptyToNull, dateSchema.nullable());
 
 export const offSchedulePaymentSchema = z.object({
   periods: z.preprocess((v) => Number(v), z.number().int().min(1, "Pilih jumlah periode.").max(12, "Maksimal 12 periode.")),

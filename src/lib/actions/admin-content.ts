@@ -74,7 +74,7 @@ export async function deleteEventAction(_: ActionState, formData: FormData): Pro
   redirect("/admin/agenda?deleted=1");
 }
 
-// ---------------- Program donasi ----------------
+// ---------------- Program infaq ----------------
 export async function saveProgramAction(_: ActionState, formData: FormData): Promise<ActionState> {
   if (!(await getAdminOrNull())) return FORBIDDEN;
   const parsed = programSchema.safeParse(formObject(formData));
