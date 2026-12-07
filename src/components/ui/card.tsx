@@ -46,12 +46,12 @@ export function StatCard({
     warning: "text-amber-700",
   };
   return (
-    <Card className="flex flex-col gap-1">
+    <Card className="flex min-w-0 flex-col gap-1">
       <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
         {icon}
         {label}
       </div>
-      <div className={cn("text-xl font-bold tabular-nums", tones[tone])}>{value}</div>
+      <div className={cn("text-lg font-bold tabular-nums [overflow-wrap:anywhere] sm:text-xl", tones[tone])}>{value}</div>
       {hint && <div className="text-sm text-slate-500">{hint}</div>}
     </Card>
   );

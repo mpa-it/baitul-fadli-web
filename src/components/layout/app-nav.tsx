@@ -56,7 +56,7 @@ export function BottomNav({ items }: { items: NavItem[] }) {
                 </span>
                 <span
                   className={cn(
-                    "text-[0.72rem] leading-none transition-colors duration-200",
+                    "block max-w-full truncate text-[0.72rem] leading-none transition-colors duration-200",
                     active ? "font-bold text-brand-800" : "font-medium text-slate-500 group-hover:text-brand-700",
                   )}
                 >

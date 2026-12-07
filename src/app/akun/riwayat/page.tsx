@@ -38,8 +38,8 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
             <table className="w-full text-base">
               <thead className="border-b border-slate-200 bg-slate-50">
                 <tr>
-                  {["Periode", "Jumlah", "Status"].map((h) => (
-                    <th key={h} className="px-3 py-3 text-left text-sm font-bold text-slate-700">{h}</th>
+                  {["Periode", "Jumlah & Status"].map((h) => (
+                    <th key={h} className="px-2 py-3 text-left first:pl-3 last:text-right text-sm font-bold text-slate-700">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -58,13 +58,13 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
                         <span className="block text-sm text-slate-600">Jatuh tempo {formatDate(p.due_date)}</span>
                         {notes.map((n, i) => <span key={i} className="block text-sm text-slate-600">{n}</span>)}
                       </td>
-                      <td className="whitespace-nowrap px-2 py-3 align-top tabular-nums">
-                        <b>{formatRupiah(settled ? (p.paid_amount ?? p.amount) : p.amount)}</b>
+                      <td className="px-2 py-3 text-right align-top tabular-nums">
+                        <b className="block whitespace-nowrap">{formatRupiah(settled ? (p.paid_amount ?? p.amount) : p.amount)}</b>
                         {settled && p.paid_amount != null && Number(p.paid_amount) !== Number(p.amount) && (
                           <span className="block text-sm text-slate-600">Komitmen {formatRupiah(p.amount)}</span>
                         )}
+                        <span className="mt-1 inline-block"><PeriodStatusBadge status={p.status} /></span>
                       </td>
-                      <td className="whitespace-nowrap px-2 py-3 align-top"><PeriodStatusBadge status={p.status} /></td>
                     </tr>
                   );
                 })}

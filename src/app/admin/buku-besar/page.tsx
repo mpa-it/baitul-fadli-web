@@ -51,13 +51,13 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
             );
           })}
         </nav>
-        <form method="get" className="flex flex-wrap items-end gap-3">
+        <form method="get" className="flex flex-col gap-3 sm:flex-row sm:items-end">
           {account && <input type="hidden" name="account" value={account} />}
-          <label className="space-y-1">
+          <label className="space-y-1 sm:w-64">
             <span className="block font-semibold">Bulan</span>
-            <input type="month" name="month" defaultValue={month} className="block min-h-10 rounded-xl border border-slate-300 px-3" />
+            <input type="month" name="month" defaultValue={month} className="block min-h-11 w-full rounded-xl border border-slate-300 px-3" />
           </label>
-          <Button type="submit" variant="secondary">Terapkan</Button>
+          <Button type="submit" variant="secondary" className="w-full sm:w-auto">Terapkan</Button>
         </form>
       </Card>
 
@@ -75,9 +75,9 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
           <table className="w-full min-w-[44rem] text-left text-base">
             <thead className="bg-slate-50 text-sm text-slate-600">
               <tr>
-                <th className="px-4 py-3 font-semibold">Tanggal</th>
-                <th className="px-4 py-3 font-semibold">Keterangan</th>
-                <th className="px-4 py-3 font-semibold">Akun</th>
+                <th className="px-3 py-3 font-semibold sm:px-4">Tanggal</th>
+                <th className="px-3 py-3 font-semibold sm:px-4">Keterangan</th>
+                <th className="px-3 py-3 font-semibold sm:px-4">Akun</th>
                 <th className="px-4 py-3 text-right font-semibold">Masuk</th>
                 <th className="px-4 py-3 text-right font-semibold">Keluar</th>
                 <th className="px-4 py-3 text-right font-semibold">Saldo</th>
