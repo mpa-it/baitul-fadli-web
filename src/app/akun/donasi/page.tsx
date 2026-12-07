@@ -23,7 +23,7 @@ export default async function DonationSettingsPage({ searchParams }: { searchPar
       )}
       {!programStarted(jakartaToday()) && (
         <p role="note" className="rounded-xl border border-sky-300 bg-sky-50 p-4 text-sky-900">
-          Program infaq rutin dimulai <b>{DONATION_INFO.startLabel}</b>. Tagihan dan pengingat pertama akan dikirim mulai tanggal tersebut.
+          Program infaq rutin dimulai <b>{DONATION_INFO.startLabel}</b>. Komitmen dan pengingat pertama akan dikirim mulai tanggal tersebut.
         </p>
       )}
       <PageHeader

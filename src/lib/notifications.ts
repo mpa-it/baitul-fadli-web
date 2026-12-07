@@ -61,12 +61,12 @@ export type ReminderRunResult = {
   skipped: number;
   sendingWindow: boolean;
   weeklyDraftId: string | null;
-  /** true bila program infaq rutin belum dimulai (tagihan & pengingat belum dibuat). */
+  /** true bila program infaq rutin belum dimulai (komitmen & pengingat belum dibuat). */
   beforeStart: boolean;
 };
 
 /**
- * Proses harian: (1) buat tagihan periode yang jatuh tempo, (2) kirim reminder
+ * Proses harian: (1) buat komitmen periode yang jatuh tempo, (2) kirim reminder
  * Telegram. Aman dipanggil berulang (idempoten lewat claim_reminder).
  */
 export async function runDailyReminders(opts: { force?: boolean } = {}): Promise<ReminderRunResult> {
@@ -82,7 +82,7 @@ export async function runDailyReminders(opts: { force?: boolean } = {}): Promise
     beforeStart: false,
   };
 
-  // Sebelum tanggal mulai program: jangan buat tagihan/pengingat (laporan pekanan tetap berjalan).
+  // Sebelum tanggal mulai program: jangan buat komitmen/pengingat (laporan pekanan tetap berjalan).
   result.beforeStart = !programStarted(jakartaToday(), process.env.DONATION_START_DATE || undefined);
   if (!result.beforeStart) {
     const { data: generated, error: genError } = await supabase.rpc("generate_donation_periods", {});
@@ -175,7 +175,7 @@ async function notifyAdminsWeeklyDraft(supabase: ReturnType<typeof createService
   }
 }
 
-/** Reminder manual dari admin untuk satu tagihan. */
+/** Reminder manual dari admin untuk satu komitmen. */
 export async function sendManualReminder(periodId: string, adminId: string): Promise<{ ok: boolean; message: string }> {
   if (!serverEnv.telegramConfigured()) return { ok: false, message: "Bot Telegram belum dikonfigurasi." };
   const supabase = createServiceClient();
@@ -184,8 +184,8 @@ export async function sendManualReminder(periodId: string, adminId: string): Pro
     .select("id, user_id, amount, period_key, due_date, status, profiles!donation_periods_user_id_fkey(full_name)")
     .eq("id", periodId)
     .maybeSingle();
-  if (!period) return { ok: false, message: "Tagihan tidak ditemukan." };
-  if (period.status === "paid") return { ok: false, message: "Tagihan ini sudah lunas." };
+  if (!period) return { ok: false, message: "Komitmen tidak ditemukan." };
+  if (period.status === "paid") return { ok: false, message: "Komitmen ini sudah lunas." };
 
   const { data: link } = await supabase.from("telegram_links").select("chat_id").eq("user_id", period.user_id).maybeSingle();
   if (!link) return { ok: false, message: "Penyumbang belum menghubungkan Telegram." };
@@ -198,7 +198,7 @@ export async function sendManualReminder(periodId: string, adminId: string): Pro
     .eq("kind", "manual")
     .eq("status", "sent")
     .gte("created_at", sixHoursAgo);
-  if ((count ?? 0) > 0) return { ok: false, message: "Pengingat untuk tagihan ini sudah dikirim dalam 6 jam terakhir." };
+  if ((count ?? 0) > 0) return { ok: false, message: "Pengingat untuk komitmen ini sudah dikirim dalam 6 jam terakhir." };
 
   const site = await getSiteInfo(supabase);
   const send = await sendTelegramMessage(
@@ -247,7 +247,7 @@ export async function notifyAdminsPaymentConfirmed(periodId: string) {
       "🔔 <b>Konfirmasi pembayaran baru</b>",
       `Penyumbang: ${escapeHtml(period.profiles?.full_name ?? "-")}`,
       `Periode: ${escapeHtml(formatPeriodKey(period.period_key))}`,
-      `Nominal tagihan: ${escapeHtml(formatRupiah(period.amount))}`,
+      `Nominal komitmen: ${escapeHtml(formatRupiah(period.amount))}`,
       period.paid_amount != null
         ? `Dikonfirmasi penyumbang: <b>${escapeHtml(formatRupiah(period.paid_amount))}</b> (${period.paid_account === "cash" ? "tunai" : "transfer BSI"})`
         : null,
@@ -385,7 +385,7 @@ export async function notifyEventPublished(eventId: string) {
   }
 }
 
-/** Beri tahu admin: penyumbang menyetor di luar jadwal (di muka / tanggal tidak sesuai tagihan). */
+/** Beri tahu admin: penyumbang menyetor di luar jadwal (di muka / tanggal tidak sesuai komitmen). */
 export async function notifyAdminsOffSchedule(periodIds: string[]) {
   if (!serverEnv.telegramConfigured() || !periodIds.length) return;
   try {

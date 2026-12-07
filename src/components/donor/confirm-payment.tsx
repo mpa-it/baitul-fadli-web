@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { formatPeriodKey, formatRupiah } from "@/lib/format";
 
 const CHOICES = [
-  { id: "same", label: "Sesuai tagihan" },
+  { id: "same", label: "Sesuai komitmen" },
   { id: "other", label: "Jumlah lain" },
 ] as const;
 
@@ -37,7 +37,7 @@ export function ConfirmPaymentForm({ periodId, periodKey, amount, today, minDate
         submitDisabled={invalid}
         message={
           <p>
-            Tagihan periode <b>{formatPeriodKey(periodKey)}</b>: <b>{formatRupiah(amount)}</b>. Silakan isi jumlah yang
+            Komitmen periode <b>{formatPeriodKey(periodKey)}</b>: <b>{formatRupiah(amount)}</b>. Silakan isi jumlah yang
             sebenarnya Anda berikan. Pengurus akan memeriksa dan memverifikasinya.
           </p>
         }
@@ -78,12 +78,12 @@ export function ConfirmPaymentForm({ periodId, periodKey, amount, today, minDate
                 {typed > 0 && typed < 1000 && <p className="mt-2 text-red-700">Minimal Rp 1.000.</p>}
                 {typed >= 1000 && diff > 0 && (
                   <p className="mt-2 rounded-xl bg-emerald-50 p-3 text-emerald-900">
-                    Lebih <b>{formatRupiah(diff)}</b> dari tagihan. Jazakumullahu khairan — seluruh jumlah dicatat sebagai infaq Anda.
+                    Lebih <b>{formatRupiah(diff)}</b> dari komitmen. Jazakumullahu khairan — seluruh jumlah dicatat sebagai infaq Anda.
                   </p>
                 )}
                 {typed >= 1000 && diff < 0 && (
                   <p className="mt-2 rounded-xl bg-amber-50 p-3 text-amber-900">
-                    Kurang <b>{formatRupiah(-diff)}</b> dari tagihan. Tidak apa-apa — pengurus mencatat sesuai jumlah yang Anda berikan.
+                    Kurang <b>{formatRupiah(-diff)}</b> dari komitmen. Tidak apa-apa — pengurus mencatat sesuai jumlah yang Anda berikan.
                   </p>
                 )}
               </div>

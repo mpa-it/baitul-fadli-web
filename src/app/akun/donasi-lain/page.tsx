@@ -40,7 +40,7 @@ export default async function VoluntaryDonationPage({ searchParams }: { searchPa
           Terima kasih. Infaq Anda sudah kami terima dan akan diverifikasi pengurus. Jazakumullahu khairan.
         </div>
       )}
-      <PageHeader title="Shodaqoh / Infaq Lain" description="Berbagi di luar infaq rutin. Tidak terikat tagihan dan bisa kapan saja." />
+      <PageHeader title="Shodaqoh / Infaq Lain" description="Berbagi di luar infaq rutin. Tidak terikat komitmen dan bisa kapan saja." />
       <PaymentInfo text={settings.payment_info} />
       <Link href="/akun/cara-berdonasi" className="inline-block font-semibold text-brand-800 underline underline-offset-4">
         Lihat QRIS &amp; nomor rekening →

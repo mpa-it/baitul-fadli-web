@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { ACCOUNT_LABEL } from "@/lib/accounts";
 import { formatRupiah } from "@/lib/format";
 
-/** Nominal & cara bayar yang dikonfirmasi penyumbang, dibandingkan dengan tagihan. */
+/** Nominal & cara bayar yang dikonfirmasi penyumbang, dibandingkan dengan komitmen. */
 export function PaymentDeclared({
   billed,
   paid,
@@ -22,7 +22,7 @@ export function PaymentDeclared({
       </span>
       {diff > 0 && <Badge tone="success">Lebih {formatRupiah(diff)}</Badge>}
       {diff < 0 && <Badge tone="warning">Kurang {formatRupiah(-diff)}</Badge>}
-      {diff === 0 && <Badge tone="info">Sesuai tagihan</Badge>}
+      {diff === 0 && <Badge tone="info">Sesuai komitmen</Badge>}
     </p>
   );
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/admin";
 
 /**
- * Menghapus akun beserta data pribadinya (profil, jadwal donasi, tagihan,
+ * Menghapus akun beserta data pribadinya (profil, jadwal donasi, komitmen,
  * tautan Telegram, foto bukti transfer). Transaksi kas masjid tetap tersimpan
  * tanpa tautan ke donatur (FK "on delete set null").
  */

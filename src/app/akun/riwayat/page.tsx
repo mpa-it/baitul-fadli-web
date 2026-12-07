@@ -15,7 +15,7 @@ export default async function HistoryPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Riwayat Infaq" description="Seluruh tagihan dan status pembayaran Anda." />
+      <PageHeader title="Riwayat Infaq" description="Seluruh komitmen dan status pembayaran Anda." />
       <div className="grid gap-4 sm:grid-cols-2">
         <StatCard label="Total Infaq Terverifikasi" value={formatRupiah(totalPaid)} tone="brand" />
         <StatCard label="Jumlah Periode Lunas" value={`${paid.length} dari ${periods.length}`} />
@@ -23,7 +23,7 @@ export default async function HistoryPage() {
       {periods.length === 0 ? (
         <EmptyState
           title="Belum ada riwayat"
-          description="Tagihan pertama akan muncul saat jadwal infaq Anda tiba."
+          description="Komitmen pertama akan muncul saat jadwal infaq Anda tiba."
           action={<LinkButton href="/akun/donasi">Atur Infaq</LinkButton>}
         />
       ) : (
@@ -39,7 +39,7 @@ export default async function HistoryPage() {
                   <div className="text-right">
                     <p className="text-base font-bold tabular-nums">{formatRupiah(p.status !== "pending" && p.status !== "unpaid" ? (p.paid_amount ?? p.amount) : p.amount)}</p>
                     {p.paid_amount != null && Number(p.paid_amount) !== Number(p.amount) && p.status !== "pending" && p.status !== "unpaid" && (
-                      <p className="text-sm text-slate-600">Tagihan {formatRupiah(p.amount)}</p>
+                      <p className="text-sm text-slate-600">Komitmen {formatRupiah(p.amount)}</p>
                     )}
                     <PeriodStatusBadge status={p.status} />
                   </div>

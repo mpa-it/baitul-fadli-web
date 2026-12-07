@@ -71,7 +71,7 @@ export default async function ProfilePage() {
       <Card className="border-red-200">
         <h2 className="text-lg font-bold text-red-800">Hapus Akun</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Data pribadi Anda (nama, nomor HP, pengaturan infaq, riwayat tagihan, dan tautan Telegram) akan dihapus permanen. Catatan pemasukan masjid dari infaq Anda tetap tersimpan tanpa nama, karena
+          Data pribadi Anda (nama, nomor HP, pengaturan infaq, riwayat komitmen, dan tautan Telegram) akan dihapus permanen. Catatan pemasukan masjid dari infaq Anda tetap tersimpan tanpa nama, karena
           sudah menjadi bagian laporan keuangan.
         </p>
         {user.role === "admin" ? (

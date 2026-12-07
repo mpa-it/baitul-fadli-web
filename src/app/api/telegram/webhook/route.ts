@@ -131,10 +131,10 @@ async function handleMessage(chatId: number, text: string, username: string | nu
       `• Nominal: ${escapeHtml(formatRupiah(sub.amount))} (${FREQUENCY_LABEL[sub.frequency]})`,
       `• Jadwal: ${escapeHtml(scheduleLabel(sub))}`,
       "",
-      "<b>Tagihan terakhir:</b>",
+      "<b>Komitmen terakhir:</b>",
       ...(periods?.length
         ? periods.map((p) => `• ${escapeHtml(formatPeriodKey(p.period_key))}: ${PERIOD_STATUS[p.status].label}`)
-        : ["• Belum ada tagihan."]),
+        : ["• Belum ada komitmen."]),
     ];
     await sendTelegramMessage(chatId, lines.join("\n"));
     return;

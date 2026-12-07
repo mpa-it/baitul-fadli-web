@@ -164,7 +164,7 @@ export async function deleteReportAction(_: ActionState, formData: FormData): Pr
 }
 
 /**
- * Hapus transaksi otomatis dari verifikasi penyumbang: status tagihannya
+ * Hapus transaksi otomatis dari verifikasi penyumbang: status komitmennya
  * dikembalikan menjadi "Belum Dibayar" (transaksi ikut terhapus di database)
  * dan alasannya tercatat di log aktivitas.
  */

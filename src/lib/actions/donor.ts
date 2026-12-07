@@ -78,7 +78,7 @@ export async function confirmPaymentAction(_: ActionState, formData: FormData): 
   if (error) return failure(dbErrorMessage(error));
   after(() => notifyAdminsPaymentConfirmed(parsed.data.period_id));
   revalidatePath("/akun", "layout");
-  // Kartu tagihan akan hilang setelah status berubah, jadi tampilkan pesan di halaman tujuan.
+  // Kartu komitmen akan hilang setelah status berubah, jadi tampilkan pesan di halaman tujuan.
   redirect(formData.get("via") === "konfirmasi" ? "/akun/konfirmasi?terkirim=1" : "/akun?konfirmasi=1");
 }
 
@@ -154,7 +154,7 @@ export async function unlinkTelegramAction(): Promise<ActionState> {
 
 /**
  * Hapus akun (hak pengguna atas data pribadinya — UU PDP).
- * Dihapus: profil, nomor HP, pengaturan infaq, riwayat tagihan, tautan
+ * Dihapus: profil, nomor HP, pengaturan infaq, riwayat komitmen, tautan
  * Telegram, foto bukti transfer. Tetap ada (anonim): transaksi pemasukan
  * masjid, karena bagian dari pembukuan yang sudah dilaporkan ke jamaah.
  */

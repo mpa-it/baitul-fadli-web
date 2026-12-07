@@ -97,9 +97,9 @@ export default async function AdminDashboard() {
         <h2 id="don" className="mb-3 text-lg font-bold">Penyumbang Tetap · {month}</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Penyumbang Aktif" value={s.active_donors ?? 0} icon={<Users className="size-4" />} />
-          <StatCard label="Sudah Berinfaq" value={s.donors_paid_month ?? 0} tone="success" hint="Semua tagihan bulan ini lunas" />
-          <StatCard label="Belum Berinfaq" value={s.donors_unpaid_month ?? 0} tone="danger" hint="Ada tagihan belum lunas" />
-          <StatCard label="Belum Jatuh Tempo" value={s.donors_not_due_month ?? 0} tone="neutral" hint="Tagihan bulan ini belum terbentuk" />
+          <StatCard label="Sudah Berinfaq" value={s.donors_paid_month ?? 0} tone="success" hint="Semua komitmen bulan ini lunas" />
+          <StatCard label="Belum Berinfaq" value={s.donors_unpaid_month ?? 0} tone="danger" hint="Ada komitmen belum lunas" />
+          <StatCard label="Belum Jatuh Tempo" value={s.donors_not_due_month ?? 0} tone="neutral" hint="Komitmen bulan ini belum terbentuk" />
         </div>
         <div className="mt-3 flex flex-wrap gap-3">
           <LinkButton href="/admin/donatur?filter=unpaid" variant="secondary" size="sm">

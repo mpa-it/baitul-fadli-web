@@ -43,7 +43,7 @@ export default async function VoluntaryAdminPage({ searchParams }: { searchParam
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Infaq Lain (Sukarela)" description="Shodaqoh, infaq, atau wakaf dari penyumbang di luar tagihan rutin. Cocokkan dengan mutasi rekening sebelum verifikasi." />
+      <PageHeader title="Infaq Lain (Sukarela)" description="Shodaqoh, infaq, atau wakaf dari penyumbang di luar komitmen rutin. Cocokkan dengan mutasi rekening sebelum verifikasi." />
       <nav aria-label="Filter status" className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <Link

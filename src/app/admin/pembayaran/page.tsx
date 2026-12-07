@@ -57,7 +57,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
         description="Cocokkan dengan mutasi rekening masjid sebelum menandai lunas."
         action={
           <ActionForm action={generatePeriodsAction} className="flex flex-col items-end">
-            <SubmitButton variant="secondary" size="sm">Buat Tagihan Jatuh Tempo</SubmitButton>
+            <SubmitButton variant="secondary" size="sm">Buat Komitmen Jatuh Tempo</SubmitButton>
           </ActionForm>
         }
       />

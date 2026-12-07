@@ -117,9 +117,9 @@ export default async function DonorsPage({ searchParams }: { searchParams: Promi
                           <PeriodStatusBadge status={l.status} />
                         </>
                       ) : (
-                        <span className="text-slate-500">Belum ada tagihan</span>
+                        <span className="text-slate-500">Belum ada komitmen</span>
                       )}
-                      {out > 0 && <Badge tone="danger">{out} tagihan belum lunas</Badge>}
+                      {out > 0 && <Badge tone="danger">{out} komitmen belum lunas</Badge>}
                     </div>
                   </div>
                   <ChevronRight className="size-4 shrink-0 text-slate-400" aria-hidden />

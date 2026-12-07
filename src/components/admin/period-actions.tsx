@@ -48,7 +48,7 @@ export function PeriodActions({
                 name="amount"
                 defaultValue={period.paid_amount ?? period.amount}
                 required
-                hint={`Tagihan: ${formatRupiah(period.amount)}. Ubah bila penyumbang memberi lebih/kurang; yang dicatat adalah nominal ini.`}
+                hint={`Komitmen: ${formatRupiah(period.amount)}. Ubah bila penyumbang memberi lebih/kurang; yang dicatat adalah nominal ini.`}
               />
               <fieldset>
                 <legend className="mb-2 text-base font-semibold text-slate-800">Masuk ke</legend>

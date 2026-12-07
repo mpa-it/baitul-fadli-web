@@ -3,8 +3,8 @@ export const DONATION_INFO = {
   /** Tanggal mulai program infaq rutin (sesuai pengumuman takmir). */
   startLabel: "1 Desember 2026",
   /**
-   * Tanggal mulai pembuatan tagihan & pengingat otomatis. Saat ini DIHIDUPKAN lebih awal untuk uji coba.
-   * Setelah uji coba selesai, ubah menjadi "2026-12-01" agar tagihan baru dibuat mulai tanggal pengumuman.
+   * Tanggal mulai pembuatan komitmen & pengingat otomatis. Saat ini DIHIDUPKAN lebih awal untuk uji coba.
+   * Setelah uji coba selesai, ubah menjadi "2026-12-01" agar komitmen baru dibuat mulai tanggal pengumuman.
    */
   billingStartDate: "2026-11-01",
   window: "tanggal 01 – 10 setiap bulan",
@@ -20,7 +20,7 @@ export function confirmWhatsappUrl(): string {
   return `https://wa.me/${digits}`;
 }
 
-/** Apakah tagihan & pengingat otomatis sudah boleh dibuat pada tanggal `today` (YYYY-MM-DD)? */
+/** Apakah komitmen & pengingat otomatis sudah boleh dibuat pada tanggal `today` (YYYY-MM-DD)? */
 export function programStarted(today: string, startDate: string = DONATION_INFO.billingStartDate): boolean {
   return today >= startDate;
 }

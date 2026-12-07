@@ -8,19 +8,21 @@ export function Pagination({
   total,
   baseParams,
   basePath,
+  pageParam = "page",
 }: {
   page: number;
   pageSize: number;
   total: number;
   baseParams: Record<string, string | undefined>;
   basePath: string;
+  pageParam?: string;
 }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
   const href = (p: number) => {
     const sp = new URLSearchParams();
     Object.entries(baseParams).forEach(([k, v]) => v && sp.set(k, v));
-    sp.set("page", String(p));
+    sp.set(pageParam, String(p));
     return `${basePath}?${sp.toString()}`;
   };
   return (

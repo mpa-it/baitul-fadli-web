@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  BookOpen, CalendarDays, ClipboardCheck, HandHeart, FileBarChart, History, LayoutDashboard, Menu, Settings,
+  BookOpen, CalendarDays, ClipboardCheck, HandHeart, FileBarChart, History, LayoutDashboard, ListChecks, Menu, Settings,
   Tags, Users, Wallet, X, ShieldCheck,
 } from "lucide-react";
 import { SideNav, type NavItem } from "./app-nav";
@@ -12,6 +12,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/pembayaran", label: "Verifikasi Pembayaran", icon: ClipboardCheck },
   { href: "/admin/donasi-lain", label: "Infaq Lain", icon: HandHeart },
   { href: "/admin/donatur", label: "Penyumbang Tetap", icon: Users },
+  { href: "/admin/status-infaq", label: "Status Infaq", icon: ListChecks },
   { href: "/admin/keuangan", label: "Transaksi Keuangan", icon: Wallet },
   { href: "/admin/buku-besar", label: "Buku Besar", icon: BookOpen },
   { href: "/admin/laporan", label: "Laporan Keuangan", icon: FileBarChart },

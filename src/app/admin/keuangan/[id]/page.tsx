@@ -94,7 +94,7 @@ export default async function TransactionDetailPage({ params }: { params: Promis
             label="Batalkan Verifikasi & Hapus Transaksi"
             variant="danger"
             title="Batalkan verifikasi pembayaran ini?"
-            message="Transaksi pemasukan ini akan dihapus dan status tagihan penyumbang kembali menjadi “Belum Dibayar”. Alasan pembatalan tercatat di log aktivitas."
+            message="Transaksi pemasukan ini akan dihapus dan status komitmen penyumbang kembali menjadi “Belum Dibayar”. Alasan pembatalan tercatat di log aktivitas."
             confirmLabel="Ya, Batalkan & Hapus"
           >
             <TextAreaField label="Alasan" name="reason" rows={2} required defaultValue="" placeholder="Contoh: transaksi uji coba" />

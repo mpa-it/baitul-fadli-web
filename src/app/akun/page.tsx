@@ -121,8 +121,8 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
       )}
 
       {actionable.length > 0 && (
-        <section aria-labelledby="tagihan" className="space-y-4">
-          <h2 id="tagihan" className="text-lg font-bold">
+        <section aria-labelledby="komitmen" className="space-y-4">
+          <h2 id="komitmen" className="text-lg font-bold">
             Perlu Dibayar
           </h2>
           {actionable.map((p) => (
@@ -163,7 +163,7 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
       {subscription && actionable.length === 0 && waiting.length === 0 && (
         <Card className="bg-emerald-50">
           <p className="text-base text-emerald-900">
-            ✅ Tidak ada tagihan yang perlu dibayar saat ini. Jazakumullahu khairan atas kontribusi Anda.
+            ✅ Tidak ada komitmen yang perlu dibayar saat ini. Jazakumullahu khairan atas kontribusi Anda.
           </p>
         </Card>
       )}
@@ -185,7 +185,7 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
           <h2 className="flex items-center gap-2 text-base font-bold">
             <HandHeart className="size-4 text-brand-700" aria-hidden /> Ingin berbagi lebih?
           </h2>
-          <p className="text-slate-600">Kirim shodaqoh atau infaq lain kapan saja, tanpa menunggu tagihan.</p>
+          <p className="text-slate-600">Kirim shodaqoh atau infaq lain kapan saja, tanpa menunggu komitmen.</p>
         </div>
         <LinkButton href="/akun/donasi-lain" variant="secondary">Kirim Shodaqoh / Infaq Lain</LinkButton>
       </Card>

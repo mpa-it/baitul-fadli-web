@@ -212,7 +212,7 @@ export function SubscriptionForm({ initial }: { initial: Sub }) {
           </p>
           <p className="mt-0.5 text-slate-600">
             {lateToday
-              ? "Karena pengingat harian sudah terkirim pukul 07.00 WIB, pengingat untuk tagihan ini dikirim besok pagi via Telegram."
+              ? "Karena pengingat harian sudah terkirim pukul 07.00 WIB, pengingat untuk komitmen ini dikirim besok pagi via Telegram."
               : "Pengingat dikirim via Telegram pada pagi hari tersebut (±07.00 WIB)."}
           </p>
         </div>

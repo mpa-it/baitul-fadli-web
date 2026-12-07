@@ -56,11 +56,11 @@ export function TransferConfirmForm({
   initialKind?: string;
 }) {
   const kinds: Array<{ id: Kind; title: string; hint: string }> = [];
-  if (bills.length) kinds.push({ id: "bill", title: "Tagihan infaq rutin", hint: `${bills.length} tagihan menunggu dibayar` });
+  if (bills.length) kinds.push({ id: "bill", title: "Komitmen infaq rutin", hint: `${bills.length} komitmen menunggu dibayar` });
   if (advance?.options.length) kinds.push({ id: "advance", title: "Bayar lebih awal / di muka", hint: "Sebelum jatuh tempo, atau beberapa periode sekaligus" });
   if (categories.length) kinds.push({ id: "other", title: "Shodaqoh / infaq lain", hint: "Di luar infaq rutin, kapan saja" });
 
-  const first = kinds.find((k) => k.id === (initialKind === "muka" ? "advance" : initialKind === "lain" ? "other" : initialKind === "tagihan" ? "bill" : "")) ?? kinds[0];
+  const first = kinds.find((k) => k.id === (initialKind === "muka" ? "advance" : initialKind === "lain" ? "other" : initialKind === "komitmen" ? "bill" : "")) ?? kinds[0];
   const [kind, setKind] = useState<Kind | undefined>(first?.id);
   const [billId, setBillId] = useState(bills[0]?.id ?? "");
   const bill = bills.find((b) => b.id === billId) ?? bills[0];
@@ -102,7 +102,7 @@ export function TransferConfirmForm({
 
       {kind === "bill" && bill && (
         <fieldset className="space-y-3">
-          <legend className={legend}>2. Tagihan yang dibayar</legend>
+          <legend className={legend}>2. Komitmen yang dibayar</legend>
           <input type="hidden" name="period_id" value={bill.id} />
           {bills.length > 1 && (
             <div className="space-y-2">
@@ -129,12 +129,12 @@ export function TransferConfirmForm({
             </div>
           )}
           <p className="text-slate-700">
-            Tagihan <b>{formatPeriodKey(bill.period_key)}</b>: <b>{formatRupiah(bill.amount)}</b>. Ubah jumlah di bawah bila yang Anda berikan berbeda.
+            Komitmen <b>{formatPeriodKey(bill.period_key)}</b>: <b>{formatRupiah(bill.amount)}</b>. Ubah jumlah di bawah bila yang Anda berikan berbeda.
           </p>
           <MoneyInput raw={raw} setRaw={setRaw} label="Jumlah yang ditransfer" />
           {num(raw) > 0 && num(raw) < 1000 && <p className="text-red-700">Minimal Rp 1.000.</p>}
-          {diff > 0 && num(raw) >= 1000 && <p className="rounded-xl bg-emerald-50 p-3 text-emerald-900">Lebih {formatRupiah(diff)} dari tagihan. Jazakumullahu khairan, seluruhnya dicatat sebagai infaq Anda.</p>}
-          {diff < 0 && num(raw) >= 1000 && <p className="rounded-xl bg-amber-50 p-3 text-amber-900">Kurang {formatRupiah(-diff)} dari tagihan. Tidak apa-apa, pengurus mencatat sesuai jumlah Anda.</p>}
+          {diff > 0 && num(raw) >= 1000 && <p className="rounded-xl bg-emerald-50 p-3 text-emerald-900">Lebih {formatRupiah(diff)} dari komitmen. Jazakumullahu khairan, seluruhnya dicatat sebagai infaq Anda.</p>}
+          {diff < 0 && num(raw) >= 1000 && <p className="rounded-xl bg-amber-50 p-3 text-amber-900">Kurang {formatRupiah(-diff)} dari komitmen. Tidak apa-apa, pengurus mencatat sesuai jumlah Anda.</p>}
         </fieldset>
       )}
 

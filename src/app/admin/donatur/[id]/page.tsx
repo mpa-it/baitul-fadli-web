@@ -68,12 +68,12 @@ export default async function DonorDetailPage({ params }: { params: Promise<{ id
               <ActionForm action={adminSetSubscriptionStatusAction} className="flex flex-wrap gap-2 pt-2">
                 <input type="hidden" name="id" value={sub.id} />
                 {sub.status === "active" ? (
-                  <ConfirmButton label="Jeda Penyumbang" variant="secondary" size="sm" title="Jeda penyumbang ini?" message="Tagihan & pengingat baru tidak dibuat selama dijeda." confirmName="status" confirmValue="paused" />
+                  <ConfirmButton label="Jeda Penyumbang" variant="secondary" size="sm" title="Jeda penyumbang ini?" message="Komitmen & pengingat baru tidak dibuat selama dijeda." confirmName="status" confirmValue="paused" />
                 ) : (
-                  <ConfirmButton label="Aktifkan" size="sm" title="Aktifkan kembali?" message="Tagihan & pengingat akan dibuat sesuai jadwal." confirmName="status" confirmValue="active" />
+                  <ConfirmButton label="Aktifkan" size="sm" title="Aktifkan kembali?" message="Komitmen & pengingat akan dibuat sesuai jadwal." confirmName="status" confirmValue="active" />
                 )}
                 {sub.status !== "stopped" && (
-                  <ConfirmButton label="Hentikan Penyumbang" variant="ghost" size="sm" title="Hentikan penyumbang tetap ini?" message="Tagihan & pengingat tidak dibuat lagi. Riwayat infaq tetap tersimpan dan dapat diaktifkan kembali oleh pengurus." confirmLabel="Ya, Hentikan" confirmName="status" confirmValue="stopped" />
+                  <ConfirmButton label="Hentikan Penyumbang" variant="ghost" size="sm" title="Hentikan penyumbang tetap ini?" message="Komitmen & pengingat tidak dibuat lagi. Riwayat infaq tetap tersimpan dan dapat diaktifkan kembali oleh pengurus." confirmLabel="Ya, Hentikan" confirmName="status" confirmValue="stopped" />
                 )}
               </ActionForm>
             </div>
@@ -84,9 +84,9 @@ export default async function DonorDetailPage({ params }: { params: Promise<{ id
       </div>
 
       <Card>
-        <h2 className="mb-4 text-lg font-bold">Riwayat Tagihan</h2>
+        <h2 className="mb-4 text-lg font-bold">Riwayat Komitmen</h2>
         {!periods?.length ? (
-          <EmptyState title="Belum ada tagihan" />
+          <EmptyState title="Belum ada komitmen" />
         ) : (
           <ul className="divide-y divide-slate-100">
             {periods.map((p) => (

@@ -89,11 +89,11 @@ export async function generatePeriodsAction(): Promise<ActionState> {
   if (!(await getAdminOrNull())) return FORBIDDEN;
   const supabase = await createClient();
   if (!programStarted(jakartaToday(), process.env.DONATION_START_DATE || undefined))
-    return failure(`Program infaq rutin dimulai ${DONATION_INFO.startLabel}. Tagihan belum dibuat.`);
+    return failure(`Program infaq rutin dimulai ${DONATION_INFO.startLabel}. Komitmen belum dibuat.`);
   const { data, error } = await supabase.rpc("generate_donation_periods", {});
   if (error) return failure(dbErrorMessage(error));
   revalidatePath("/admin", "layout");
-  return success(data ? `${data} tagihan baru dibuat.` : "Tidak ada tagihan baru. Semua tagihan sudah terbentuk.");
+  return success(data ? `${data} komitmen baru dibuat.` : "Tidak ada komitmen baru. Semua komitmen sudah terbentuk.");
 }
 
 export async function runRemindersNowAction(): Promise<ActionState> {
@@ -102,9 +102,9 @@ export async function runRemindersNowAction(): Promise<ActionState> {
   try {
     const r = await runDailyReminders({ force: true });
     revalidatePath("/admin", "layout");
-    if (r.beforeStart) return success(`Program infaq rutin dimulai ${DONATION_INFO.startLabel}. Tagihan dan pengingat belum dibuat.`);
+    if (r.beforeStart) return success(`Program infaq rutin dimulai ${DONATION_INFO.startLabel}. Komitmen dan pengingat belum dibuat.`);
     return success(
-      `Selesai. Tagihan baru: ${r.generated}. Pengingat terkirim: ${r.sent}, gagal: ${r.failed}, dilewati: ${r.skipped}.`,
+      `Selesai. Komitmen baru: ${r.generated}. Pengingat terkirim: ${r.sent}, gagal: ${r.failed}, dilewati: ${r.skipped}.`,
     );
   } catch (e) {
     console.error(e);
