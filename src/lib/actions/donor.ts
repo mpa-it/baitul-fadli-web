@@ -56,7 +56,7 @@ export async function saveSubscriptionAction(_: ActionState, formData: FormData)
   return success(
     existing
       ? "Pengaturan infaq berhasil diperbarui."
-      : "Alhamdulillah, Anda telah terdaftar sebagai penyumbang tetap. Jazakumullahu khairan!",
+      : "Alhamdulillah, Anda telah terdaftar sebagai donatur tetap. Jazakumullahu khairan!",
   );
 }
 

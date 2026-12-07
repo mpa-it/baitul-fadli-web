@@ -73,7 +73,7 @@ export default async function DonorDetailPage({ params }: { params: Promise<{ id
                   <ConfirmButton label="Aktifkan" size="sm" title="Aktifkan kembali?" message="Komitmen & pengingat akan dibuat sesuai jadwal." confirmName="status" confirmValue="active" />
                 )}
                 {sub.status !== "stopped" && (
-                  <ConfirmButton label="Hentikan Penyumbang" variant="ghost" size="sm" title="Hentikan penyumbang tetap ini?" message="Komitmen & pengingat tidak dibuat lagi. Riwayat infaq tetap tersimpan dan dapat diaktifkan kembali oleh pengurus." confirmLabel="Ya, Hentikan" confirmName="status" confirmValue="stopped" />
+                  <ConfirmButton label="Hentikan Penyumbang" variant="ghost" size="sm" title="Hentikan donatur tetap ini?" message="Komitmen & pengingat tidak dibuat lagi. Riwayat infaq tetap tersimpan dan dapat diaktifkan kembali oleh pengurus." confirmLabel="Ya, Hentikan" confirmName="status" confirmValue="stopped" />
                 )}
               </ActionForm>
             </div>

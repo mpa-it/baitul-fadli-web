@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/auth";
 import { jakartaToday } from "@/lib/schedule";
 import { FREQUENCY_LABEL, formatDate, formatRupiah, scheduleLabel } from "@/lib/format";
 
-export const metadata = { title: "Status Infaq Penyumbang" };
+export const metadata = { title: "Status Donatur" };
 
 const PAGE_SIZE = 10;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -87,13 +87,13 @@ export default async function StatusInfaqPage({ searchParams }: { searchParams: 
   const pSudah = Math.min(pageNum(sp.sudah), Math.max(1, Math.ceil(sudah.length / PAGE_SIZE)));
   const pBelum = Math.min(pageNum(sp.belum), Math.max(1, Math.ceil(belum.length / PAGE_SIZE)));
   const baseFor = (own: "sudah" | "belum") => ({ bulan: month, [own === "sudah" ? "belum" : "sudah"]: (own === "sudah" ? pBelum : pSudah) > 1 ? String(own === "sudah" ? pBelum : pSudah) : undefined });
-  const nav = (delta: number) => `/admin/status-infaq?bulan=${shiftMonth(month, delta)}`;
+  const nav = (delta: number) => `/admin/status-donatur?bulan=${shiftMonth(month, delta)}`;
   const th = "px-4 py-3 text-left text-sm font-bold text-slate-700";
   const td = "px-4 py-3 align-top";
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Status Infaq Penyumbang Tetap" description="Pantau penyumbang tetap yang sudah dan belum memenuhi komitmen infaq pada bulan terpilih." />
+      <PageHeader title="Status Donatur Tetap" description="Pantau donatur tetap yang sudah dan belum memenuhi komitmen infaq pada bulan terpilih." />
 
       <nav aria-label="Pilih bulan" className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3">
         <Link href={nav(-1)} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-slate-300 px-4 font-semibold hover:bg-slate-50" aria-label="Bulan sebelumnya">
@@ -101,7 +101,7 @@ export default async function StatusInfaqPage({ searchParams }: { searchParams: 
         </Link>
         <div className="text-center">
           <p className="text-xl font-extrabold">{monthLabel(month)}</p>
-          {month !== today && <Link href={`/admin/status-infaq?bulan=${today}`} className="text-sm font-semibold text-brand-800 underline">Ke bulan ini</Link>}
+          {month !== today && <Link href={`/admin/status-donatur?bulan=${today}`} className="text-sm font-semibold text-brand-800 underline">Ke bulan ini</Link>}
         </div>
         <Link href={nav(1)} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-slate-300 px-4 font-semibold hover:bg-slate-50" aria-label="Bulan berikutnya">
           <span className="hidden sm:inline">Berikutnya</span> <ChevronRight className="size-5" aria-hidden />
@@ -112,7 +112,7 @@ export default async function StatusInfaqPage({ searchParams }: { searchParams: 
         <h2 id="t-sudah" className="text-xl font-bold text-emerald-800">Sudah Memenuhi Komitmen ({sudah.length})</h2>
         <Card className="overflow-x-auto p-0">
           {sudah.length === 0 ? (
-            <div className="p-4"><EmptyState title="Belum ada" description={`Belum ada penyumbang tetap yang lunas pada ${monthLabel(month)}.`} /></div>
+            <div className="p-4"><EmptyState title="Belum ada" description={`Belum ada donatur tetap yang lunas pada ${monthLabel(month)}.`} /></div>
           ) : (
             <table className="w-full min-w-[560px] text-base">
               <thead className="border-b border-slate-200 bg-slate-50">
@@ -132,7 +132,7 @@ export default async function StatusInfaqPage({ searchParams }: { searchParams: 
             </table>
           )}
         </Card>
-        <Pagination page={pSudah} pageSize={PAGE_SIZE} total={sudah.length} basePath="/admin/status-infaq" pageParam="sudah" baseParams={baseFor("sudah")} />
+        <Pagination page={pSudah} pageSize={PAGE_SIZE} total={sudah.length} basePath="/admin/status-donatur" pageParam="sudah" baseParams={baseFor("sudah")} />
       </section>
 
       <section aria-labelledby="t-belum" className="space-y-3">
@@ -163,7 +163,7 @@ export default async function StatusInfaqPage({ searchParams }: { searchParams: 
             </table>
           )}
         </Card>
-        <Pagination page={pBelum} pageSize={PAGE_SIZE} total={belum.length} basePath="/admin/status-infaq" pageParam="belum" baseParams={baseFor("belum")} />
+        <Pagination page={pBelum} pageSize={PAGE_SIZE} total={belum.length} basePath="/admin/status-donatur" pageParam="belum" baseParams={baseFor("belum")} />
       </section>
     </div>
   );

@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { FREQUENCY_LABEL, formatPeriodKey, formatRupiah, scheduleLabel, type PeriodStatus } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-export const metadata = { title: "Penyumbang Tetap" };
+export const metadata = { title: "Donatur Tetap" };
 
 const FILTERS = [
   { key: "all", label: "Semua" },
@@ -61,7 +61,7 @@ export default async function DonorsPage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <Flash params={sp} />
-      <PageHeader title="Penyumbang Tetap" description={`${subs.length} penyumbang ditampilkan`} />
+      <PageHeader title="Donatur Tetap" description={`${subs.length} penyumbang ditampilkan`} />
       <Card>
         <form method="get" className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <input type="hidden" name="filter" value={filter} />

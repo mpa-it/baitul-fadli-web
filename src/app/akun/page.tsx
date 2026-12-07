@@ -82,7 +82,7 @@ export default async function DonorHomePage({ searchParams }: { searchParams: Pr
       {!subscription ? (
         <Card className="border border-brand-700 bg-brand-50">
           <HandHeart className="size-8 text-brand-700" aria-hidden />
-          <h2 className="mt-2 text-lg font-bold">Jadilah penyumbang tetap</h2>
+          <h2 className="mt-2 text-lg font-bold">Jadilah donatur tetap</h2>
           <p className="mt-1 text-base text-slate-700">
             Atur nominal dan jadwal infaq rutin Anda. Kami akan mengingatkan Anda melalui Telegram.
           </p>

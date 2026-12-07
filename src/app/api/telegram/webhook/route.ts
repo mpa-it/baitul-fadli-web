@@ -17,7 +17,7 @@ type TgMessage = {
 
 const HELP = [
   "Perintah yang tersedia:",
-  "/status — lihat status infaq Anda",
+  "/status — lihat status donatur Anda",
   "/setor — setor infaq di luar jadwal (lebih awal / di muka)",
   "/putuskan — putuskan tautan akun",
   "/bantuan — tampilkan bantuan ini",
@@ -70,14 +70,14 @@ async function handleMessage(chatId: number, text: string, username: string | nu
             "✅ Akun Anda berhasil terhubung dengan bot Masjid Baitul Fadli.",
             "Pengingat infaq akan dikirim otomatis ke sini sesuai jadwal Anda.",
             "",
-            "Silakan kembali ke website untuk melihat status infaq.",
+            "Silakan kembali ke website untuk melihat status donatur.",
           ].join("\n"),
         );
       } else {
         // Tombol "Start" lama ditekan lagi setelah akun terhubung: bukan kesalahan.
         const { data: existing } = await supabase.from("telegram_links").select("user_id").eq("chat_id", chatId).maybeSingle();
         if (existing) {
-          await sendTelegramMessage(chatId, "✅ Akun Telegram ini sudah terhubung. Anda akan menerima pengingat dan kabar acara masjid di sini.\n\nKetik /status untuk melihat status infaq.");
+          await sendTelegramMessage(chatId, "✅ Akun Telegram ini sudah terhubung. Anda akan menerima pengingat dan kabar acara masjid di sini.\n\nKetik /status untuk melihat status donatur.");
           return;
         }
         await sendTelegramMessage(
@@ -123,7 +123,7 @@ async function handleMessage(chatId: number, text: string, username: string | nu
         .limit(3),
     ]);
     if (!sub) {
-      await sendTelegramMessage(chatId, `Anda belum terdaftar sebagai penyumbang tetap.\nDaftar di: ${publicEnv.siteUrl}/akun/donasi`);
+      await sendTelegramMessage(chatId, `Anda belum terdaftar sebagai donatur tetap.\nDaftar di: ${publicEnv.siteUrl}/akun/donasi`);
       return;
     }
     const lines = [

@@ -25,7 +25,7 @@ export default async function ProfilePage() {
         title="Profil Saya"
         action={
           <Badge tone={membership?.tone ?? "neutral"}>
-            {membership ? `Penyumbang Tetap · ${membership.label}` : "Belum Terdaftar sebagai Penyumbang"}
+            {membership ? `Donatur Tetap · ${membership.label}` : "Belum Terdaftar sebagai Penyumbang"}
           </Badge>
         }
       />

@@ -5,7 +5,7 @@ import { CalendarDays, FileBarChart, House, LogIn, UserRound } from "lucide-reac
 import { BottomNav, TopTabs, type NavItem } from "./app-nav";
 
 // Penyumbang yang sudah login tidak pernah melihat menu ini: proxy mengarahkan
-// "/" ke /akun dan "/keuangan" ke /akun/laporan (menu penyumbang tetap utuh).
+// "/" ke /akun dan "/keuangan" ke /akun/laporan (menu donatur tetap utuh).
 const ITEMS: NavItem[] = [
   { href: "/", label: "Beranda", icon: House, exact: true },
   { href: "/acara", label: "Acara", icon: CalendarDays },

@@ -57,7 +57,7 @@ export async function setTelegramWebhook(url: string) {
   await call("setMyCommands", {
     commands: [
       { command: "start", description: "Mulai / tautkan akun" },
-      { command: "status", description: "Lihat status infaq" },
+      { command: "status", description: "Lihat status donatur" },
       { command: "setor", description: "Setor infaq di luar jadwal" },
       { command: "putuskan", description: "Putuskan tautan akun" },
       { command: "bantuan", description: "Bantuan" },

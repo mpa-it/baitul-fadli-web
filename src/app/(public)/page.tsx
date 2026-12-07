@@ -72,7 +72,7 @@ export default async function PublicDashboard() {
             <HandHeart className="size-5" aria-hidden />
           </span>
           <div className="flex-1">
-            <h2 className="font-bold text-slate-900">Jadi penyumbang tetap</h2>
+            <h2 className="font-bold text-slate-900">Jadi donatur tetap</h2>
             <p className="mt-0.5 text-sm text-slate-600">
               Infaq rutin mingguan atau bulanan, diingatkan otomatis lewat Telegram, dan tercatat transparan.
             </p>

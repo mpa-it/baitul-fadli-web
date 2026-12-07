@@ -219,7 +219,7 @@ export function SubscriptionForm({ initial }: { initial: Sub }) {
       </div>
 
       <SubmitButton size="lg" className="w-full sm:w-auto" pendingText="Menyimpan…">
-        {initial ? "Simpan Perubahan" : "Daftar Jadi Penyumbang Tetap"}
+        {initial ? "Simpan Perubahan" : "Daftar Jadi Donatur Tetap"}
       </SubmitButton>
     </ActionForm>
   );

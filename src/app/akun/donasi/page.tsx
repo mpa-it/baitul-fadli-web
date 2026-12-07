@@ -27,7 +27,7 @@ export default async function DonationSettingsPage({ searchParams }: { searchPar
         </p>
       )}
       <PageHeader
-        title={subscription ? "Pengaturan Infaq Rutin" : "Daftar Penyumbang Tetap"}
+        title={subscription ? "Pengaturan Infaq Rutin" : "Daftar Donatur Tetap"}
         description="Tentukan nominal dan jadwal. Anda dapat mengubahnya kapan saja."
         action={subscription && <SubscriptionBadge status={subscription.status} />}
       />

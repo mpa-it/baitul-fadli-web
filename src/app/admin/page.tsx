@@ -94,7 +94,7 @@ export default async function AdminDashboard() {
       </section>
 
       <section aria-labelledby="don">
-        <h2 id="don" className="mb-3 text-lg font-bold">Penyumbang Tetap · {month}</h2>
+        <h2 id="don" className="mb-3 text-lg font-bold">Donatur Tetap · {month}</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Penyumbang Aktif" value={s.active_donors ?? 0} icon={<Users className="size-4" />} />
           <StatCard label="Sudah Berinfaq" value={s.donors_paid_month ?? 0} tone="success" hint="Semua komitmen bulan ini lunas" />

@@ -18,7 +18,7 @@ export function DonationGuide({ offScheduleHref }: { offScheduleHref?: string })
         <div className="space-y-3 leading-relaxed text-slate-800">
           <p className="font-semibold">Assalamu&apos;alaikum wa rahmatullahi wa barakatuh,</p>
           <p>
-            Kepada jamaah dan penyumbang tetap Masjid Baitul Fadli (MBF) yang dirahmati Allah SWT. Atas nama takmir, kami mengucapkan
+            Kepada jamaah dan donatur tetap Masjid Baitul Fadli (MBF) yang dirahmati Allah SWT. Atas nama takmir, kami mengucapkan
             terima kasih dan <i>jazakumullahu khairan katsiran</i> atas perkenannya memberikan infaq rutin untuk biaya operasional
             MBF.
           </p>

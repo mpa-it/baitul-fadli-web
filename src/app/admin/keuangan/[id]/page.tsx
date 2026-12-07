@@ -61,7 +61,7 @@ export default async function TransactionDetailPage({ params }: { params: Promis
       )}
       {tx.donation_period_id && (
         <p className="rounded-xl border border-sky-300 bg-sky-50 p-4 text-sky-900">
-          Transaksi ini dibuat otomatis saat verifikasi pembayaran penyumbang tetap.
+          Transaksi ini dibuat otomatis saat verifikasi pembayaran donatur tetap.
         </p>
       )}
       <Card>
