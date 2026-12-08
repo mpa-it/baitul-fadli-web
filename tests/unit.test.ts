@@ -172,3 +172,48 @@ describe("formatRupiah", () => {
     expect(formatRupiah(1500000).replace(/\s/g, " ")).toBe("Rp 1.500.000");
   });
 });
+
+import { nextOccurrence, previousOccurrence, upcomingOccurrences, recurrenceLabel, toEventItem } from "../src/lib/recurrence";
+
+describe("agenda rutin (pengulangan)", () => {
+  const weekly = { recurrence: "weekly", recur_day: 2, event_date: "2026-12-01", recurrence_end: null }; // Selasa
+  it("mingguan: hari yang sama bila cocok, lalu Selasa berikutnya", () => {
+    expect(nextOccurrence(weekly, "2026-12-08")).toBe("2026-12-08");
+    expect(nextOccurrence(weekly, "2026-12-09")).toBe("2026-12-15");
+    expect(upcomingOccurrences(weekly, "2026-12-09", 3)).toEqual(["2026-12-15", "2026-12-22", "2026-12-29"]);
+  });
+  it("tidak sebelum tanggal mulai dan berhenti setelah tanggal berakhir", () => {
+    const r = { ...weekly, event_date: "2027-01-05", recurrence_end: "2027-01-19" };
+    expect(nextOccurrence(r, "2026-12-08")).toBe("2027-01-05");
+    expect(upcomingOccurrences(r, "2026-12-08", 10)).toEqual(["2027-01-05", "2027-01-12", "2027-01-19"]);
+    expect(nextOccurrence(r, "2027-01-20")).toBeNull();
+    expect(previousOccurrence(r, "2027-02-01")).toBe("2027-01-19");
+  });
+  it("harian dan bulanan (tanggal 31 dipangkas ke akhir bulan)", () => {
+    expect(nextOccurrence({ recurrence: "daily", recur_day: null, event_date: "2026-12-01", recurrence_end: null }, "2026-12-08")).toBe("2026-12-08");
+    const m = { recurrence: "monthly", recur_day: 31, event_date: "2026-01-01", recurrence_end: null };
+    expect(nextOccurrence(m, "2026-02-01")).toBe("2026-02-28");
+    expect(nextOccurrence(m, "2026-02-29")).toBe("2026-03-31");
+    expect(nextOccurrence({ ...m, recur_day: 10 }, "2026-12-11")).toBe("2027-01-10");
+  });
+  it("agenda sekali tidak berubah; rutin yang berakhir ditandai", () => {
+    const once = { recurrence: "none", recur_day: null, event_date: "2026-12-10", recurrence_end: null };
+    expect(toEventItem(once, "2026-12-08")).toMatchObject({ event_date: "2026-12-10", ended: false });
+    const ended = { ...weekly, recurrence_end: "2026-12-10" };
+    expect(toEventItem(ended, "2026-12-20")).toMatchObject({ event_date: "2026-12-08", ended: true });
+    expect(toEventItem(weekly, "2026-12-09")).toMatchObject({ event_date: "2026-12-15", start_date: "2026-12-01", ended: false });
+    expect(recurrenceLabel(weekly)).toBe("Setiap Selasa");
+  });
+  it("eventSchema: validasi agenda rutin", () => {
+    const base = { title: "Tahsin Al-Qur'an", event_date: "2026-12-01", recurrence: "weekly", recur_day: "2", recurrence_end: "" };
+    expect(eventSchema.safeParse(base).success).toBe(true);
+    expect(eventSchema.safeParse({ ...base, recur_day: "" }).success).toBe(false);
+    expect(eventSchema.safeParse({ ...base, event_date: "" }).success).toBe(false);
+    expect(eventSchema.safeParse({ ...base, recurrence_end: "2026-11-01" }).success).toBe(false);
+    const daily = eventSchema.safeParse({ ...base, recurrence: "daily", recur_day: "3" });
+    expect(daily.success && daily.data.recur_day).toBeNull();
+    const once = eventSchema.safeParse({ title: "Rapat", event_date: "2026-12-10", recurrence_end: "2027-01-01" });
+    expect(once.success && once.data.recurrence).toBe("none");
+    expect(once.success && once.data.recurrence_end).toBeNull();
+  });
+});

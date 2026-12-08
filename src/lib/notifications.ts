@@ -4,6 +4,7 @@ import { eventTimeLabel } from "@/lib/queries/events";
 import { escapeHtml, sendTelegramMessage } from "@/lib/telegram";
 import { formatDate, formatPeriodKey, formatRupiah } from "@/lib/format";
 import { jakartaHour, jakartaToday } from "@/lib/schedule";
+import { isRecurring, nextOccurrence, recurrenceLabel } from "@/lib/recurrence";
 import { programStarted } from "@/lib/donation-info";
 import { publicEnv } from "@/lib/env";
 import { serverEnv } from "@/lib/server-env";
@@ -359,17 +360,21 @@ export async function notifyEventPublished(eventId: string) {
     const supabase = createServiceClient();
     const { data: e } = await supabase
       .from("events")
-      .select("id, title, event_date, start_time, end_time, time_text, location, category, is_published")
+      .select("*")
       .eq("id", eventId)
       .maybeSingle();
     if (!e || !e.is_published) return;
     const { data: links } = await supabase.from("telegram_links").select("user_id, chat_id");
     if (!links?.length) return;
     const time = eventTimeLabel(e);
+    const rutin = isRecurring(e);
+    const next = rutin ? nextOccurrence(e, jakartaToday()) : null;
     const text = [
-      e.event_date ? "📢 <b>Acara baru</b>" : "📢 <b>Informasi baru</b>",
+      rutin ? "📢 <b>Agenda rutin</b>" : e.event_date ? "📢 <b>Acara baru</b>" : "📢 <b>Informasi baru</b>",
       `<b>${escapeHtml(e.title)}</b>`,
-      e.event_date ? `📅 ${escapeHtml(formatDate(e.event_date, { weekday: true }))}${time ? `, ${escapeHtml(time)}` : ""}` : time ? `🕒 ${escapeHtml(time)}` : null,
+      rutin ? `🔁 ${escapeHtml(recurrenceLabel(e))}${time ? `, ${escapeHtml(time)}` : ""}` : null,
+      rutin && next ? `📅 Berikutnya: ${escapeHtml(formatDate(next, { weekday: true }))}` : null,
+      !rutin && e.event_date ? `📅 ${escapeHtml(formatDate(e.event_date, { weekday: true }))}${time ? `, ${escapeHtml(time)}` : ""}` : !rutin && time ? `🕒 ${escapeHtml(time)}` : null,
       e.location ? `📍 ${escapeHtml(e.location)}` : null,
     ].filter((l) => l !== null).join("\n");
     const url = `${publicEnv.siteUrl}/acara/${e.id}`;

@@ -188,9 +188,34 @@ export const eventSchema = z
     location: z.string().trim().max(200).default(""),
     category: z.string().trim().max(60).default(""),
     time_text: z.string().trim().max(120).default(""),
+    recurrence: z.enum(["none", "daily", "weekly", "monthly"]).default("none"),
+    recur_day: z.preprocess(emptyToNull, z.coerce.number().int().min(1).max(31).nullable()),
+    recurrence_end: z.preprocess(emptyToNull, dateSchema.nullable()),
     image_path: storagePath,
     is_published: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
   })
+  .refine((d) => d.recurrence === "none" || !!d.event_date, {
+    path: ["event_date"],
+    message: "Tanggal mulai wajib diisi untuk agenda rutin.",
+  })
+  .refine((d) => d.recurrence !== "weekly" || (d.recur_day != null && d.recur_day >= 1 && d.recur_day <= 7), {
+    path: ["recur_day"],
+    message: "Pilih hari pelaksanaan.",
+  })
+  .refine((d) => d.recurrence !== "monthly" || d.recur_day != null, {
+    path: ["recur_day"],
+    message: "Isi tanggal pelaksanaan tiap bulan (1–31).",
+  })
+  .refine((d) => d.recurrence === "none" || !d.recurrence_end || !d.event_date || d.recurrence_end >= d.event_date, {
+    path: ["recurrence_end"],
+    message: "Tanggal berakhir tidak boleh sebelum tanggal mulai.",
+  })
+  .transform((d) => ({
+    ...d,
+    // Bersihkan field yang tidak relevan agar lolos constraint database
+    recur_day: d.recurrence === "weekly" || d.recurrence === "monthly" ? d.recur_day : null,
+    recurrence_end: d.recurrence === "none" ? null : d.recurrence_end,
+  }))
   .refine((d) => !d.start_time || !d.end_time || d.end_time >= d.start_time, {
     path: ["end_time"],
     message: "Jam selesai harus setelah jam mulai.",

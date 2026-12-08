@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Clock, ExternalLink, MapPin, MessageCircle } from "lucide-react";
+import { ArrowLeft, CalendarDays, Clock, ExternalLink, MapPin, MessageCircle, Repeat } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/public/copy-button";
 import { EmptyState, PageHeader } from "@/components/ui/card";
 import { eventTimeLabel, type EventRow } from "@/lib/queries/events";
+import { isRecurring, recurrenceLabel, upcomingOccurrences } from "@/lib/recurrence";
 import { formatDate } from "@/lib/format";
 import { jakartaToday } from "@/lib/schedule";
 import { publicEnv } from "@/lib/env";
@@ -14,6 +15,8 @@ export function EventCard({ event: e, basePath }: { event: EventRow; basePath: s
   const poster = publicMediaUrl(e.image_path);
   const today = jakartaToday();
   const time = eventTimeLabel(e);
+  const rutin = isRecurring(e);
+  const ended = (e as { ended?: boolean }).ended;
   return (
     <Link
       href={`${basePath}/${e.id}`}
@@ -29,14 +32,20 @@ export function EventCard({ event: e, basePath }: { event: EventRow; basePath: s
       )}
       <div className="min-w-0 flex-1 py-0.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          {e.event_date === today && <Badge tone="warning">Hari ini</Badge>}
+          {e.event_date === today && !ended && <Badge tone="warning">Hari ini</Badge>}
+          {rutin && <Badge tone="brand"><Repeat className="size-3" aria-hidden /> Rutin</Badge>}
           {!e.event_date && <Badge tone="success">Informasi</Badge>}
           {e.category && <Badge tone="info">{e.category}</Badge>}
         </div>
         <p className="mt-1 font-bold leading-snug text-slate-900">{e.title}</p>
+        {rutin && (
+          <p className="mt-1 flex items-start gap-1.5 text-sm font-semibold text-brand-800">
+            <Repeat className="mt-0.5 size-4 shrink-0" aria-hidden /> {recurrenceLabel(e)}{ended ? " (sudah berakhir)" : ""}
+          </p>
+        )}
         {e.event_date ? (
           <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-700">
-            <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {formatDate(e.event_date, { weekday: true })}
+            <CalendarDays className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {rutin && !ended ? "Berikutnya: " : ""}{formatDate(e.event_date, { weekday: true })}
           </p>
         ) : (
           !time && e.description && <p className="mt-1 line-clamp-2 text-sm text-slate-700">{e.description.replace(/\s+/g, " ")}</p>
@@ -101,7 +110,11 @@ export function EventDetail({ event: e, basePath, preview = false, backLabel = "
   const poster = publicMediaUrl(e.image_path);
   const time = eventTimeLabel(e);
   const url = `${publicEnv.siteUrl}/acara/${e.id}`;
-  const when = [e.event_date && formatDate(e.event_date, { weekday: true }), time].filter(Boolean).join(", ");
+  const rutin = isRecurring(e);
+  const ended = (e as { ended?: boolean }).ended;
+  const startDate = (e as { start_date?: string | null }).start_date ?? e.event_date;
+  const nextDates = rutin && !ended ? upcomingOccurrences({ ...e, event_date: startDate }, jakartaToday(), 4) : [];
+  const when = [rutin ? recurrenceLabel(e) : e.event_date && formatDate(e.event_date, { weekday: true }), time].filter(Boolean).join(", ");
   const share = `${e.title}\n${when ? `${when}\n` : ""}${url}`;
   return (
     <article className="space-y-5">
@@ -109,7 +122,10 @@ export function EventDetail({ event: e, basePath, preview = false, backLabel = "
         <ArrowLeft className="size-4" aria-hidden /> {backLabel}
       </Link>
       <header>
-        {e.category && <Badge tone="info">{e.category}</Badge>}
+        <div className="flex flex-wrap gap-1.5">
+          {rutin && <Badge tone="brand"><Repeat className="size-3" aria-hidden /> Agenda Rutin</Badge>}
+          {e.category && <Badge tone="info">{e.category}</Badge>}
+        </div>
         <h1 className="mt-1 text-xl font-extrabold leading-snug text-slate-900 sm:text-2xl">{e.title}</h1>
       </header>
 
@@ -120,11 +136,30 @@ export function EventDetail({ event: e, basePath, preview = false, backLabel = "
         </a>
       )}
 
-      {(e.event_date || time || e.location) && <ul className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        {e.event_date && (
+      {(e.event_date || rutin || time || e.location) && <ul className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        {rutin && (
+          <li className="flex gap-3">
+            <Repeat className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+            <div>
+              <p className="text-sm text-slate-500">Jadwal</p>
+              <p className="font-bold">{recurrenceLabel(e)}</p>
+              {e.recurrence_end && <p className="text-sm text-slate-600">{ended ? "Berakhir" : "Berlaku sampai"} {formatDate(e.recurrence_end)}</p>}
+            </div>
+          </li>
+        )}
+        {!rutin && e.event_date && (
           <li className="flex gap-3">
             <CalendarDays className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
             <div><p className="text-sm text-slate-500">Tanggal</p><p className="font-bold">{formatDate(e.event_date, { weekday: true })}</p></div>
+          </li>
+        )}
+        {nextDates.length > 0 && (
+          <li className="flex gap-3">
+            <CalendarDays className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+            <div>
+              <p className="text-sm text-slate-500">Pelaksanaan berikutnya</p>
+              <ul className="font-bold">{nextDates.map((d) => <li key={d}>{formatDate(d, { weekday: true })}</li>)}</ul>
+            </div>
           </li>
         )}
         {time && (

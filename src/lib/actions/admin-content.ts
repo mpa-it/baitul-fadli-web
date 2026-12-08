@@ -14,6 +14,7 @@ import {
   validationFailure,
   type ActionState,
 } from "@/lib/action-state";
+import { isRecurring } from "@/lib/recurrence";
 import { notifyEventPublished } from "@/lib/notifications";
 import { eventSchema, programSchema, settingsSchema } from "@/lib/validation";
 
@@ -21,6 +22,12 @@ const FORBIDDEN = failure("Anda tidak memiliki akses admin.");
 const idSchema = z.uuid();
 
 // ---------------- Agenda ----------------
+function omitRecurrence<T extends { recurrence: string; recur_day: number | null; recurrence_end: string | null }>(d: T) {
+  const { recurrence: _r, recur_day: _d, recurrence_end: _e, ...rest } = d;
+  void _r; void _d; void _e;
+  return rest;
+}
+
 export async function saveEventAction(_: ActionState, formData: FormData): Promise<ActionState> {
   if (!(await getAdminOrNull())) return FORBIDDEN;
   // Tombol "Simpan Draf" / "Terbitkan" menentukan status; acara baru tidak pernah terbit tanpa disengaja.
@@ -34,8 +41,10 @@ export async function saveEventAction(_: ActionState, formData: FormData): Promi
   if (id) {
     const idOk = idSchema.safeParse(id);
     if (!idOk.success) return failure("ID tidak valid.");
-    const { data: old } = await supabase.from("events").select("image_path, is_published").eq("id", idOk.data).maybeSingle();
-    const { error } = await supabase.from("events").update(parsed.data).eq("id", idOk.data);
+    const { data: old } = await supabase.from("events").select("*").eq("id", idOk.data).maybeSingle();
+    // Agenda sekali yang sebelumnya juga sekali tidak menyentuh kolom pengulangan (kompatibel sebelum migrasi dijalankan).
+    const payload = parsed.data.recurrence === "none" && !isRecurring(old ?? {}) ? omitRecurrence(parsed.data) : parsed.data;
+    const { error } = await supabase.from("events").update(payload).eq("id", idOk.data);
     if (error) return failure(dbErrorMessage(error));
     if (old?.image_path && !old.image_path.startsWith("/") && old.image_path !== parsed.data.image_path) {
       await supabase.storage.from("public-media").remove([old.image_path]);
@@ -43,7 +52,7 @@ export async function saveEventAction(_: ActionState, formData: FormData): Promi
     // Acara yang sudah terbit tidak diumumkan ulang; hanya draf yang baru diterbitkan.
     if (wantsNotify && old && !old.is_published) notifyId = idOk.data;
   } else {
-    const { data: created, error } = await supabase.from("events").insert(parsed.data).select("id").single();
+    const { data: created, error } = await supabase.from("events").insert(parsed.data.recurrence === "none" ? omitRecurrence(parsed.data) : parsed.data).select("id").single();
     if (error) return failure(dbErrorMessage(error));
     if (wantsNotify) notifyId = created.id;
   }
