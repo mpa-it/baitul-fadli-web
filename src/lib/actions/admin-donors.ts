@@ -18,6 +18,7 @@ import {
   type ActionState,
 } from "@/lib/action-state";
 import { periodStatusSchema, voluntaryStatusSchema } from "@/lib/validation";
+import { getUnposted, postingEnabled } from "@/lib/queries/posting";
 import { PERIOD_STATUS } from "@/lib/format";
 import { createServiceClient } from "@/lib/supabase/admin";
 import { DONATION_INFO, programStarted } from "@/lib/donation-info";
@@ -35,11 +36,13 @@ export async function setPeriodStatusAction(_: ActionState, formData: FormData):
   const parsed = periodStatusSchema.safeParse(formObject(formData));
   if (!parsed.success) return validationFailure(parsed.error);
   const supabase = await createClient();
+  // Sebelum migrasi "dana belum masuk saldo" dijalankan, verifikasi tetap langsung mencatat pemasukan (perilaku lama).
+  const deferred = await postingEnabled(supabase);
   const { error } = await supabase.rpc("set_period_status", {
     p_period_id: parsed.data.period_id,
     p_status: parsed.data.status,
     p_admin_note: parsed.data.admin_note ?? undefined,
-    p_record_income: parsed.data.record_income,
+    p_record_income: deferred ? parsed.data.record_income : true,
     p_amount: parsed.data.amount ?? undefined,
     p_account: parsed.data.account ?? undefined,
   });
@@ -47,7 +50,42 @@ export async function setPeriodStatusAction(_: ActionState, formData: FormData):
   if (parsed.data.status === "paid") after(() => notifyDonorPaymentVerified(parsed.data.period_id));
   revalidatePath("/admin", "layout");
   revalidatePath("/akun", "layout");
-  return success(`Status diubah menjadi "${PERIOD_STATUS[parsed.data.status].label}".`);
+  const extra = parsed.data.status === "paid" && deferred && !parsed.data.record_income ? " Dana belum masuk saldo: masukkan lewat tombol \"Masukkan ke Saldo\"." : "";
+  return success(`Status diubah menjadi "${PERIOD_STATUS[parsed.data.status].label}".${extra}`);
+}
+
+/** Masukkan donasi yang sudah diverifikasi ke saldo (membuat transaksi pemasukan). `id` kosong = semua yang tertunda. */
+export async function postToBalanceAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await getAdminOrNull())) return FORBIDDEN;
+  const supabase = await createClient();
+  const kind = formData.get("kind");
+  const id = formData.get("id");
+  let items: Array<{ kind: "period" | "voluntary"; id: string }> = [];
+  if (id) {
+    const ok = idSchema.safeParse(id);
+    if (!ok.success || (kind !== "period" && kind !== "voluntary")) return failure("Data tidak valid.");
+    items = [{ kind, id: ok.data }];
+  } else {
+    const all = await getUnposted(supabase);
+    items = all.map((i) => ({ kind: i.kind, id: i.id }));
+  }
+  if (!items.length) return failure("Tidak ada dana yang menunggu dimasukkan ke saldo.");
+  let done = 0;
+  let firstError = "";
+  for (const it of items) {
+    const { error } = it.kind === "period"
+      ? await supabase.rpc("post_period_to_balance", { p_period_id: it.id })
+      : await supabase.rpc("post_voluntary_to_balance", { p_id: it.id });
+    if (error) {
+      if (!firstError) firstError = dbErrorMessage(error);
+    } else {
+      done++;
+    }
+  }
+  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
+  if (done === 0) return failure(firstError || "Gagal memasukkan ke saldo.");
+  return success(`${done} donasi dimasukkan ke saldo.${firstError ? ` Sebagian gagal: ${firstError}` : ""}`);
 }
 
 export async function sendReminderAction(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -189,6 +227,7 @@ export async function setVoluntaryStatusAction(_: ActionState, formData: FormDat
   const parsed = voluntaryStatusSchema.safeParse(formObject(formData));
   if (!parsed.success) return validationFailure(parsed.error);
   const supabase = await createClient();
+  const deferred = await postingEnabled(supabase);
   const { error } = await supabase.rpc("set_voluntary_status", {
     p_id: parsed.data.id,
     p_status: parsed.data.status,
@@ -196,11 +235,16 @@ export async function setVoluntaryStatusAction(_: ActionState, formData: FormDat
     p_amount: parsed.data.amount ?? undefined,
     p_account: parsed.data.account ?? undefined,
     p_category: parsed.data.category_id ?? undefined,
+    ...(deferred ? { p_post: parsed.data.post } : {}),
   });
   if (error) return failure(dbErrorMessage(error));
   if (parsed.data.status === "verified") after(() => notifyDonorVoluntaryVerified(parsed.data.id));
   revalidatePath("/admin", "layout");
   revalidatePath("/akun", "layout");
-  const label = { awaiting_verification: "dikembalikan ke Menunggu Verifikasi", verified: "diverifikasi dan dicatat sebagai pemasukan", rejected: "ditolak" }[parsed.data.status];
+  const label = {
+    awaiting_verification: "dikembalikan ke Menunggu Verifikasi",
+    verified: !deferred || parsed.data.post ? "diverifikasi dan dicatat sebagai pemasukan" : "diverifikasi (belum masuk saldo, masukkan dari halaman Verifikasi Pembayaran)",
+    rejected: "ditolak",
+  }[parsed.data.status];
   return success(`Infaq ${label}.`);
 }

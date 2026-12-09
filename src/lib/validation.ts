@@ -145,6 +145,8 @@ export const voluntaryStatusSchema = z.object({
   amount: z.preprocess(emptyToNull, amountSchema.pipe(z.number().min(1000, "Nominal minimal Rp1.000.").max(1_000_000_000)).nullable()),
   account: z.preprocess(emptyToNull, z.enum(ACCOUNT_IDS).nullable()),
   category_id: z.preprocess(emptyToNull, z.uuid().nullable()),
+  // true = langsung dimasukkan ke saldo saat verifikasi (default: tidak)
+  post: z.preprocess((v) => v === "on" || v === "true", z.boolean()),
 });
 
 export const openingBalanceSchema = z.object({

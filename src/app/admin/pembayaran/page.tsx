@@ -5,6 +5,8 @@ import { Badge, PeriodStatusBadge } from "@/components/ui/badge";
 import { ActionForm, SubmitButton } from "@/components/ui/form";
 import { PaymentDeclared } from "@/components/admin/payment-declared";
 import { PeriodActions } from "@/components/admin/period-actions";
+import { UnpostedPanel } from "@/components/admin/unposted-panel";
+import { getUnposted, postingEnabled } from "@/lib/queries/posting";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { generatePeriodsAction } from "@/lib/actions/admin-donors";
@@ -23,6 +25,8 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   const status = (TABS as string[]).includes(sp.status ?? "") ? (sp.status as PeriodStatus) : "awaiting_verification";
   const supabase = await createClient();
 
+  const deferred = await postingEnabled(supabase);
+  const unposted = deferred ? await getUnposted(supabase) : [];
   const baseCols =
     "id, period_key, due_date, amount, status, donor_note, donor_confirmed_at, proof_path, paid_amount, paid_account, admin_note, verified_at, user_id, profiles!donation_periods_user_id_fkey(full_name, phone, telegram_links(user_id))";
   const loadPeriods = (cols: string) =>
@@ -33,7 +37,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
       .order(status === "paid" ? "verified_at" : "due_date", { ascending: status !== "paid" })
       .limit(100);
   const [withDate, counts] = await Promise.all([
-    loadPeriods(`${baseCols}, paid_on`),
+    loadPeriods(`${baseCols}, paid_on${deferred ? ", posted_at" : ""}`),
     Promise.all(
       TABS.map(async (t) => {
         const { count } = await supabase.from("donation_periods").select("id", { count: "exact", head: true }).eq("status", t);
@@ -46,7 +50,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
   type Row = Database["public"]["Tables"]["donation_periods"]["Row"] & {
     profiles: { full_name: string; phone: string | null; telegram_links: { user_id: string } | null } | null;
   };
-  const periods = ((result.data ?? []) as unknown as Row[]).map((p) => ({ ...p, paid_on: p.paid_on ?? null }));
+  const periods = ((result.data ?? []) as unknown as Row[]).map((p) => ({ ...p, paid_on: p.paid_on ?? null, posted_at: p.posted_at ?? null }));
   const countMap = Object.fromEntries(counts);
   const proofUrls = await Promise.all(periods.map((p) => signedUrl(supabase, "payment-proofs", p.proof_path)));
 
@@ -54,13 +58,14 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
     <div className="space-y-6">
       <PageHeader
         title="Verifikasi Pembayaran"
-        description="Cocokkan dengan mutasi rekening masjid sebelum menandai lunas."
+        description={'Cocokkan dengan mutasi rekening masjid sebelum menandai lunas. Dana yang sudah diverifikasi masuk saldo setelah tombol "Masukkan ke Saldo" ditekan.'}
         action={
           <ActionForm action={generatePeriodsAction} className="flex flex-col items-end">
             <SubmitButton variant="secondary" size="sm">Buat Komitmen Jatuh Tempo</SubmitButton>
           </ActionForm>
         }
       />
+      <UnpostedPanel items={unposted} />
       <nav aria-label="Filter status" className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <Link
@@ -100,6 +105,9 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                     <div className="text-right">
                       <p className="text-lg font-extrabold tabular-nums">{formatRupiah(p.amount)}</p>
                       <PeriodStatusBadge status={p.status} />
+                      {deferred && p.status === "paid" && (
+                        <p className="mt-1">{p.posted_at ? <Badge tone="success">Sudah masuk saldo</Badge> : <Badge tone="warning">Belum masuk saldo</Badge>}</p>
+                      )}
                     </div>
                   </div>
                   {(p.donor_confirmed_at || p.paid_amount != null || p.donor_note || proofUrls[i] || p.admin_note) && (
@@ -124,7 +132,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Pro
                     </div>
                   )}
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <PeriodActions period={p} donorName={p.profiles?.full_name ?? ""} hasTelegram={Boolean(p.profiles?.telegram_links)} />
+                    <PeriodActions period={p} donorName={p.profiles?.full_name ?? ""} hasTelegram={Boolean(p.profiles?.telegram_links)} deferPosting={deferred} />
                     {phone && (
                       <div className="flex gap-2">
                         <a href={`tel:${phone}`} className="inline-flex min-h-9 items-center gap-1 rounded-xl px-3 font-semibold text-slate-700 hover:bg-slate-100">

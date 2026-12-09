@@ -59,14 +59,14 @@ isOneToOne: false
                   ]
                 },"donation_periods": {
                   Row: {
-                    "admin_note": string | null,"amount": number,"created_at": string,"donor_confirmed_at": string | null,"donor_note": string | null,"due_date": string,"id": string,"paid_account": string | null,"paid_amount": number | null,"paid_on": string | null,"period_key": string,"proof_path": string | null,"status": Database["public"]['Enums']["period_status"],"subscription_id": string,"updated_at": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
+                    "admin_note": string | null,"amount": number,"created_at": string,"donor_confirmed_at": string | null,"donor_note": string | null,"due_date": string,"id": string,"paid_account": string | null,"paid_amount": number | null,"paid_on": string | null,"period_key": string,"posted_at": string | null,"proof_path": string | null,"status": Database["public"]['Enums']["period_status"],"subscription_id": string,"updated_at": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "admin_note"?: string | null,"amount": number,"created_at"?: string,"donor_confirmed_at"?: string | null,"donor_note"?: string | null,"due_date": string,"id"?: string,"paid_account"?: string | null,"paid_amount"?: number | null,"paid_on"?: string | null,"period_key": string,"proof_path"?: string | null,"status"?: Database["public"]['Enums']["period_status"],"subscription_id": string,"updated_at"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "admin_note"?: string | null,"amount": number,"created_at"?: string,"donor_confirmed_at"?: string | null,"donor_note"?: string | null,"due_date": string,"id"?: string,"paid_account"?: string | null,"paid_amount"?: number | null,"paid_on"?: string | null,"period_key": string,"posted_at"?: string | null,"proof_path"?: string | null,"status"?: Database["public"]['Enums']["period_status"],"subscription_id": string,"updated_at"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "admin_note"?: string | null,"amount"?: number,"created_at"?: string,"donor_confirmed_at"?: string | null,"donor_note"?: string | null,"due_date"?: string,"id"?: string,"paid_account"?: string | null,"paid_amount"?: number | null,"paid_on"?: string | null,"period_key"?: string,"proof_path"?: string | null,"status"?: Database["public"]['Enums']["period_status"],"subscription_id"?: string,"updated_at"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "admin_note"?: string | null,"amount"?: number,"created_at"?: string,"donor_confirmed_at"?: string | null,"donor_note"?: string | null,"due_date"?: string,"id"?: string,"paid_account"?: string | null,"paid_amount"?: number | null,"paid_on"?: string | null,"period_key"?: string,"posted_at"?: string | null,"proof_path"?: string | null,"status"?: Database["public"]['Enums']["period_status"],"subscription_id"?: string,"updated_at"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -375,14 +375,14 @@ isOneToOne: true
                   ]
                 },"voluntary_donations": {
                   Row: {
-                    "account_id": string,"admin_note": string | null,"amount": number,"category_id": string,"created_at": string,"donor_note": string | null,"id": string,"paid_on": string | null,"status": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
+                    "account_id": string,"admin_note": string | null,"amount": number,"category_id": string,"created_at": string,"donor_note": string | null,"id": string,"paid_on": string | null,"posted_at": string | null,"status": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id": string,"admin_note"?: string | null,"amount": number,"category_id": string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"status"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "account_id": string,"admin_note"?: string | null,"amount": number,"category_id": string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"posted_at"?: string | null,"status"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "account_id"?: string,"admin_note"?: string | null,"amount"?: number,"category_id"?: string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"status"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "account_id"?: string,"admin_note"?: string | null,"amount"?: number,"category_id"?: string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"posted_at"?: string | null,"status"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -507,11 +507,17 @@ isOneToOne: false
 "set_period_status":
 { Args: { "p_account"?: string,"p_admin_note"?: string,"p_amount"?: number,"p_period_id": string,"p_record_income"?: boolean,"p_status": Database["public"]['Enums']["period_status"] }; Returns: undefined
                            },
+"post_period_to_balance":
+{ Args: { "p_period_id": string }; Returns: undefined
+                           },
+"post_voluntary_to_balance":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "set_user_role":
 { Args: { "p_role": Database["public"]['Enums']["user_role"],"p_user_id": string }; Returns: undefined
                            },
 "set_voluntary_status":
-{ Args: { "p_account"?: string,"p_amount"?: number,"p_category"?: string,"p_id": string,"p_note"?: string,"p_status": string }; Returns: undefined
+{ Args: { "p_account"?: string,"p_amount"?: number,"p_category"?: string,"p_id": string,"p_note"?: string,"p_post"?: boolean,"p_status": string }; Returns: undefined
                            },
 "get_offschedule_options":
 { Args: { "p_limit"?: number }; Returns: { "amount": number,"due_date": string,"period_key": string }[]

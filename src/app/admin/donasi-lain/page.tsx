@@ -6,6 +6,7 @@ import { VoluntaryActions } from "@/components/admin/voluntary-actions";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { getCategories } from "@/lib/queries/admin";
+import { postingEnabled } from "@/lib/queries/posting";
 import { ACCOUNT_LABEL } from "@/lib/accounts";
 import { formatDateTime, formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/cn";
@@ -23,6 +24,7 @@ export default async function VoluntaryAdminPage({ searchParams }: { searchParam
   const sp = await searchParams;
   const status = TABS.find((t) => t.key === sp.status)?.key ?? "awaiting_verification";
   const supabase = await createClient();
+  const deferred = await postingEnabled(supabase);
   const [{ data: rows }, counts, allCategories] = await Promise.all([
     supabase
       .from("voluntary_donations")
@@ -39,6 +41,12 @@ export default async function VoluntaryAdminPage({ searchParams }: { searchParam
     getCategories(),
   ]);
   const countMap = Object.fromEntries(counts);
+  // Infaq terverifikasi yang belum dimasukkan ke saldo (kolom posted_at ada setelah migrasi)
+  const unpostedIds = new Set<string>();
+  if (deferred && status === "verified") {
+    const { data: un } = await supabase.from("voluntary_donations").select("id").eq("status", "verified").is("posted_at", null).limit(500);
+    (un ?? []).forEach((r) => unpostedIds.add(r.id));
+  }
   const incomeCategories = allCategories.filter((c) => c.type === "income" && c.is_active && !c.is_system);
 
   return (
@@ -81,7 +89,12 @@ export default async function VoluntaryAdminPage({ searchParams }: { searchParam
                         <Badge tone={d.account_id === "bsi" ? "info" : "neutral"}>{ACCOUNT_LABEL[d.account_id] ?? d.account_id}</Badge>
                       </p>
                     </div>
-                    <p className="text-lg font-extrabold tabular-nums">{formatRupiah(d.amount)}</p>
+                    <div className="text-right">
+                      <p className="text-lg font-extrabold tabular-nums">{formatRupiah(d.amount)}</p>
+                      {deferred && d.status === "verified" && (
+                        <p className="mt-1">{unpostedIds.has(d.id) ? <Badge tone="warning">Belum masuk saldo</Badge> : <Badge tone="success">Sudah masuk saldo</Badge>}</p>
+                      )}
+                    </div>
                   </div>
                   {(d.donor_note || d.admin_note || d.verified_at) && (
                     <div className="space-y-1 rounded-xl bg-slate-50 p-3 text-base">
@@ -91,7 +104,7 @@ export default async function VoluntaryAdminPage({ searchParams }: { searchParam
                     </div>
                   )}
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <VoluntaryActions donation={d} categories={incomeCategories} />
+                    <VoluntaryActions donation={d} categories={incomeCategories} deferPosting={deferred} />
                     {phone && (
                       <div className="flex gap-2">
                         <a href={`tel:${phone}`} className="inline-flex min-h-9 items-center gap-1 rounded-xl px-3 font-semibold text-slate-700 hover:bg-slate-100">

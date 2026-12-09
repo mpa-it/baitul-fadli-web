@@ -1,12 +1,12 @@
 import { BadgeCheck, Undo2, XCircle } from "lucide-react";
-import { ActionForm, ConfirmButton, MoneyField, SelectField, TextAreaField } from "@/components/ui/form";
+import { ActionForm, CheckboxField, ConfirmButton, MoneyField, SelectField, TextAreaField } from "@/components/ui/form";
 import { setVoluntaryStatusAction } from "@/lib/actions/admin-donors";
 import { ACCOUNTS } from "@/lib/accounts";
 import { formatRupiah } from "@/lib/format";
 
 type Donation = { id: string; status: string; amount: number | string; account_id: string; category_id: string };
 
-export function VoluntaryActions({ donation, categories }: { donation: Donation; categories: Array<{ id: string; name: string }> }) {
+export function VoluntaryActions({ donation, categories, deferPosting = false }: { donation: Donation; categories: Array<{ id: string; name: string }>; deferPosting?: boolean }) {
   const hidden = (status: string) => (
     <>
       <input type="hidden" name="id" value={donation.id} />
@@ -22,7 +22,7 @@ export function VoluntaryActions({ donation, categories }: { donation: Donation;
             label={<><BadgeCheck className="size-4" aria-hidden /> Verifikasi</>}
             size="sm"
             title="Verifikasi infaq ini?"
-            message={<p>Pastikan dana sudah masuk. Infaq akan otomatis dicatat sebagai pemasukan tanpa nama penyumbang. Nominal: <b>{formatRupiah(donation.amount)}</b>.</p>}
+            message={<p>Pastikan dana sudah masuk. {deferPosting ? "Infaq ditandai terverifikasi; masukkan ke saldo dari halaman Verifikasi Pembayaran." : "Infaq akan otomatis dicatat sebagai pemasukan tanpa nama penyumbang."} Nominal: <b>{formatRupiah(donation.amount)}</b>.</p>}
             confirmLabel="Ya, Dana Sudah Masuk"
           >
             <div className="space-y-4">
@@ -46,6 +46,13 @@ export function VoluntaryActions({ donation, categories }: { donation: Donation;
                   ))}
                 </div>
               </fieldset>
+              {deferPosting && (
+                <CheckboxField
+                  name="post"
+                  label="Langsung masukkan ke saldo kas"
+                  hint='Bila tidak dicentang (disarankan), dana hanya ditandai terverifikasi dan menunggu tombol "Masukkan ke Saldo" di halaman Verifikasi Pembayaran.'
+                />
+              )}
               <TextAreaField label="Catatan (opsional)" name="admin_note" rows={2} maxLength={300} defaultValue="" />
             </div>
           </ConfirmButton>

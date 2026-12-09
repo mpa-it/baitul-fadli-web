@@ -8,6 +8,7 @@ export function PeriodActions({
   period,
   donorName,
   hasTelegram,
+  deferPosting = false,
 }: {
   period: {
     id: string;
@@ -19,6 +20,8 @@ export function PeriodActions({
   };
   donorName: string;
   hasTelegram: boolean;
+  /** true bila fitur "dana belum masuk saldo" aktif: verifikasi tidak otomatis masuk saldo. */
+  deferPosting?: boolean;
 }) {
   const desc = (
     <>
@@ -63,12 +66,20 @@ export function PeriodActions({
                   ))}
                 </div>
               </fieldset>
-              <CheckboxField
-                name="record_income"
-                defaultChecked
-                label="Catat otomatis sebagai pemasukan"
-                hint='Membuat transaksi kategori "Donatur Tetap" tanggal hari ini pada akun di atas (tanpa nama penyumbang).'
-              />
+              {deferPosting ? (
+                <CheckboxField
+                  name="record_income"
+                  label="Langsung masukkan ke saldo kas"
+                  hint='Bila tidak dicentang (disarankan), dana hanya ditandai terverifikasi dan menunggu tombol "Masukkan ke Saldo" di halaman Verifikasi Pembayaran.'
+                />
+              ) : (
+                <CheckboxField
+                  name="record_income"
+                  defaultChecked
+                  label="Catat otomatis sebagai pemasukan"
+                  hint='Membuat transaksi kategori "Donatur Tetap" pada akun di atas (tanpa nama penyumbang).'
+                />
+              )}
               <TextAreaField label="Catatan (opsional)" name="admin_note" rows={2} maxLength={300} />
             </div>
           </ConfirmButton>
@@ -107,7 +118,7 @@ export function PeriodActions({
             variant="ghost"
             size="sm"
             title="Batalkan status lunas?"
-            message={<p>Status menjadi &quot;Belum Dibayar&quot; dan transaksi pemasukan otomatis (jika ada) akan dihapus. {desc}</p>}
+            message={<p>Status menjadi &quot;Belum Dibayar&quot; dan transaksi pemasukan otomatis (jika sudah masuk saldo) akan dihapus. {desc}</p>}
             confirmLabel="Batalkan Lunas"
           >
             <TextAreaField label="Alasan" name="admin_note" rows={2} maxLength={300} required />

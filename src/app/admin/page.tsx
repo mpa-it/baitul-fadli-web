@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate, formatDateTime, formatPeriodKey, formatRupiah } from "@/lib/format";
 import { jakartaToday } from "@/lib/schedule";
+import { getUnposted, postingEnabled } from "@/lib/queries/posting";
 
 export const metadata = { title: "Dashboard" };
 
@@ -30,6 +31,8 @@ export default async function AdminDashboard() {
     supabase.rpc("get_account_balances"),
     supabase.from("voluntary_donations").select("id", { count: "exact", head: true }).eq("status", "awaiting_verification"),
   ]);
+  const unposted = (await postingEnabled(supabase)) ? await getUnposted(supabase) : [];
+  const unpostedTotal = unposted.reduce((sum, i) => sum + i.amount, 0);
   const totalBalance = (balances ?? []).reduce((sum, b) => sum + Number(b.balance), 0);
   const s = (statsRaw ?? {}) as Partial<Stats>;
   const month = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date());
@@ -57,6 +60,16 @@ export default async function AdminDashboard() {
           <div>
             <p className="text-base font-bold text-sky-900">{s.awaiting_verification} pembayaran menunggu verifikasi</p>
             <p className="text-sky-800">Periksa rekening masjid lalu verifikasi →</p>
+          </div>
+        </Link>
+      )}
+
+      {unposted.length > 0 && (
+        <Link href="/admin/pembayaran" className="flex items-center gap-4 rounded-xl border border-amber-400 bg-amber-50 p-5 hover:bg-amber-100">
+          <Landmark className="size-8 shrink-0 text-amber-700" aria-hidden />
+          <div>
+            <p className="text-base font-bold text-amber-950">{unposted.length} donasi terverifikasi belum masuk saldo ({formatRupiah(unpostedTotal)})</p>
+            <p className="text-amber-900">Buka Verifikasi Pembayaran lalu tekan &quot;Masukkan ke Saldo&quot; →</p>
           </div>
         </Link>
       )}

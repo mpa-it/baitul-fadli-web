@@ -1,7 +1,7 @@
 -- Test keamanan (RLS/RBAC) dan logika bisnis. Jalankan: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(151);
+select plan(165);
 
 -- ---------------------------------------------------------------------
 -- Fixture: 3 user (admin, donatur A, donatur B)
@@ -226,7 +226,7 @@ select throws_ok($$
 $$, 'P0001', null, 'cara pembayaran tidak dikenal ditolak');
 select lives_ok($$
   select public.confirm_donation_payment((select id from public.donation_periods where period_key = '2026-11'), 'Lebih sedikit', 150000, 'cash')
-$$, 'donatur bisa konfirmasi dengan nominal lebih dari tagihan (tunai)');
+$$, 'donatur bisa konfirmasi dengan nominal lebih dari komitmen (tunai)');
 select is((select paid_amount from public.donation_periods where period_key = '2026-11'), 150000::numeric, 'nominal konfirmasi tersimpan');
 select is((select paid_account from public.donation_periods where period_key = '2026-11'), 'cash', 'cara bayar tersimpan');
 reset role;
@@ -238,7 +238,7 @@ select is((select t.amount from public.transactions t join public.donation_perio
   150000::numeric, 'transaksi otomatis memakai nominal sebenarnya, bukan tagihan');
 select is((select t.account_id from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2026-11'),
   'cash', 'transaksi otomatis masuk akun sesuai donatur');
-select ok((select t.description like '%lebih dari tagihan%' from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2026-11'),
+select ok((select t.description like '%lebih dari komitmen%' from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2026-11'),
   'keterangan menandai kelebihan');
 select lives_ok($$ select public.set_period_status((select id from public.donation_periods where period_key = '2026-11'), 'pending', 'koreksi') $$,
   'admin membatalkan lunas');
@@ -247,7 +247,7 @@ select lives_ok($$ select public.set_period_status((select id from public.donati
   'admin bisa mengoreksi nominal & akun saat verifikasi');
 select is((select t.amount::text || '|' || t.account_id from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2026-11'),
   '90000.00|bsi', 'nominal & akun hasil koreksi admin dipakai');
-select ok((select t.description like '%kurang dari tagihan%' from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2026-11'),
+select ok((select t.description like '%kurang dari komitmen%' from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2026-11'),
   'keterangan menandai kekurangan');
 select public.set_period_status((select id from public.donation_periods where period_key = '2026-11'), 'pending', 'kembalikan untuk uji berikutnya');
 reset role;
@@ -479,6 +479,53 @@ select is((select count(*)::int from public.transactions t join public.voluntary
   'transaksi infaq lain memakai tanggal setor');
 reset role;
 select is((select count(*)::int from public.voluntary_donations where paid_on = public.jakarta_today() - 3), 1, 'tanggal setor infaq lain tersimpan');
+
+-- ---------------------------------------------------------------------
+-- Verifikasi tidak langsung masuk saldo (dana belum masuk saldo)
+-- ---------------------------------------------------------------------
+select pg_temp.as_service();
+insert into public.donation_periods (subscription_id, user_id, period_key, due_date, amount, status, paid_amount, paid_account, paid_on)
+select s.id, s.user_id, '2030-01', public.jakarta_today() + 1200, s.amount, 'awaiting_verification', s.amount, 'bsi', public.jakarta_today() - 10
+from public.donor_subscriptions s where s.user_id = '22222222-2222-2222-2222-222222222222';
+insert into public.voluntary_donations (user_id, category_id, amount, account_id, status, donor_note, paid_on)
+values ('22222222-2222-2222-2222-222222222222', (select id from public.categories where name = 'Shodaqoh' and type = 'income'), 60000, 'cash', 'awaiting_verification', 'uji tunda', public.jakarta_today() - 10);
+reset role;
+
+select pg_temp.login('11111111-1111-1111-1111-111111111111');
+select lives_ok($$ select public.set_period_status((select id from public.donation_periods where period_key = '2030-01'), 'paid', null, false) $$,
+  'verifikasi tanpa langsung masuk saldo');
+select is((select count(*)::int from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2030-01'), 0,
+  'verifikasi tunda: belum ada transaksi');
+select is((select posted_at is null from public.donation_periods where period_key = '2030-01'), true, 'posted_at kosong sebelum dimasukkan ke saldo');
+select lives_ok($$ select public.post_period_to_balance((select id from public.donation_periods where period_key = '2030-01')) $$,
+  'admin memasukkan dana terverifikasi ke saldo');
+select is((select count(*)::int from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2030-01'), 1,
+  'transaksi dibuat saat dimasukkan ke saldo');
+select is((select posted_at is not null from public.donation_periods where period_key = '2030-01'), true, 'posted_at terisi setelah dimasukkan');
+select lives_ok($$ select public.post_period_to_balance((select id from public.donation_periods where period_key = '2030-01')) $$, 'memasukkan ulang tidak error');
+select is((select count(*)::int from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2030-01'), 1,
+  'memasukkan ulang tidak menggandakan transaksi');
+reset role;
+
+select pg_temp.login('33333333-3333-3333-3333-333333333333');
+select throws_ok($$ select public.post_period_to_balance((select id from public.donation_periods where period_key = '2030-01')) $$, '42501', null,
+  'donatur tidak bisa memasukkan dana ke saldo');
+reset role;
+
+select pg_temp.login('11111111-1111-1111-1111-111111111111');
+select public.set_period_status((select id from public.donation_periods where period_key = '2030-01'), 'unpaid', 'uji batal');
+select is((select count(*)::int from public.transactions t join public.donation_periods p on p.id = t.donation_period_id where p.period_key = '2030-01'), 0,
+  'membatalkan lunas menghapus transaksi yang sudah masuk saldo');
+
+select lives_ok($$ select public.set_voluntary_status((select id from public.voluntary_donations where donor_note = 'uji tunda'), 'verified', null, null, null, null, false) $$,
+  'verifikasi infaq lain tanpa langsung masuk saldo');
+select is((select count(*)::int from public.transactions t join public.voluntary_donations v on v.id = t.voluntary_donation_id where v.donor_note = 'uji tunda'), 0,
+  'infaq lain tunda: belum ada transaksi');
+select lives_ok($$ select public.post_voluntary_to_balance((select id from public.voluntary_donations where donor_note = 'uji tunda')) $$,
+  'admin memasukkan infaq lain terverifikasi ke saldo');
+select is((select count(*)::int from public.transactions t join public.voluntary_donations v on v.id = t.voluntary_donation_id where v.donor_note = 'uji tunda'), 1,
+  'transaksi infaq lain dibuat saat dimasukkan ke saldo');
+reset role;
 
 select * from finish();
 rollback;
