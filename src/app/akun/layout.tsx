@@ -6,6 +6,7 @@ import { DonorBottomNav, DonorTopTabs } from "@/components/layout/donor-nav";
 import { requireUser } from "@/lib/auth";
 import { signOutAction } from "@/lib/actions/auth";
 import { getSiteSettings } from "@/lib/queries/public";
+import { parsePopupSettings } from "@/lib/popup-settings";
 import { mosqueInfoFrom } from "@/lib/mosque-info";
 
 export default async function DonorLayout({ children }: { children: React.ReactNode }) {
@@ -13,6 +14,7 @@ export default async function DonorLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh pb-24 md:pb-10">
       <AppHeader
+        infoEnabled={parsePopupSettings(settings.popup_settings).enabled}
         name={settings.mosque_name}
         home="/akun"
         actions={

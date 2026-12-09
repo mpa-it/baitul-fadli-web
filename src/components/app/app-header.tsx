@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { MosqueInfoButton } from "./mosque-info-dialog";
 
 /** Header ringkas ala aplikasi: logo + nama + tombol info + aksi tambahan. */
-export function AppHeader({ name, home, actions }: { name: string; home: string; actions?: ReactNode }) {
+export function AppHeader({ name, home, actions, infoEnabled = true }: { name: string; home: string; actions?: ReactNode; infoEnabled?: boolean }) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4">
@@ -13,7 +13,7 @@ export function AppHeader({ name, home, actions }: { name: string; home: string;
           <span className="truncate font-extrabold text-brand-900">{name}</span>
         </Link>
         <div className="flex shrink-0 items-center gap-1">
-          <MosqueInfoButton />
+          <MosqueInfoButton enabled={infoEnabled} />
           {actions}
         </div>
       </div>

@@ -13,6 +13,7 @@ const FALLBACK_SETTINGS: SiteSettings = {
   tagline: "",
   profile_content: "",
   hero_image_path: null,
+  popup_settings: {},
   address: "",
   phone: "",
   whatsapp: "",

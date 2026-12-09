@@ -16,7 +16,7 @@ import {
 } from "@/lib/action-state";
 import { isRecurring } from "@/lib/recurrence";
 import { notifyEventPublished } from "@/lib/notifications";
-import { eventSchema, programSchema, settingsSchema } from "@/lib/validation";
+import { eventSchema, popupSettingsSchema, programSchema, settingsSchema } from "@/lib/validation";
 
 const FORBIDDEN = failure("Anda tidak memiliki akses admin.");
 const idSchema = z.uuid();
@@ -118,12 +118,27 @@ export async function saveSettingsAction(_: ActionState, formData: FormData): Pr
   const parsed = settingsSchema.safeParse(formObject(formData));
   if (!parsed.success) return validationFailure(parsed.error);
   const supabase = await createClient();
-  const { data: old } = await supabase.from("site_settings").select("hero_image_path").eq("id", 1).maybeSingle();
   const { error } = await supabase.from("site_settings").update(parsed.data).eq("id", 1);
   if (error) return failure(dbErrorMessage(error));
-  if (old?.hero_image_path && old.hero_image_path !== parsed.data.hero_image_path) {
+  revalidatePath("/", "layout");
+  return success("Pengaturan berhasil disimpan.");
+}
+
+// ---------------- Pengaturan popup info masjid ----------------
+export async function savePopupSettingsAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await getAdminOrNull())) return FORBIDDEN;
+  const parsed = popupSettingsSchema.safeParse(formObject(formData));
+  if (!parsed.success) return validationFailure(parsed.error);
+  const { hero_image_path, ...popup } = parsed.data;
+  const supabase = await createClient();
+  const { data: old } = await supabase.from("site_settings").select("hero_image_path").eq("id", 1).maybeSingle();
+  const { error } = await supabase.from("site_settings").update({ hero_image_path, popup_settings: popup }).eq("id", 1);
+  if (error) {
+    return failure(/popup_settings/.test(error.message) ? "Jalankan dulu migrasi database terbaru (SQL popup) di Supabase." : dbErrorMessage(error));
+  }
+  if (old?.hero_image_path && old.hero_image_path !== hero_image_path) {
     await supabase.storage.from("public-media").remove([old.hero_image_path]);
   }
   revalidatePath("/", "layout");
-  return success("Pengaturan berhasil disimpan.");
+  return success("Pengaturan popup disimpan dan langsung tampil di website.");
 }

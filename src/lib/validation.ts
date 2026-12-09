@@ -242,7 +242,6 @@ export const settingsSchema = z.object({
   mosque_name: z.string().trim().min(3).max(120),
   tagline: z.string().trim().max(200).default(""),
   profile_content: z.string().trim().max(20000, "Artikel profil maksimal 20.000 karakter.").default(""),
-  hero_image_path: storagePath,
   address: z.string().trim().max(500).default(""),
   phone: z.string().trim().max(30).default(""),
   whatsapp: z.string().trim().max(30).default(""),
@@ -280,4 +279,54 @@ export const confirmPaymentSchema = z.object({
   amount: amountSchema.pipe(z.number().min(1000, "Nominal minimal Rp1.000.").max(1_000_000_000, "Nominal terlalu besar.")),
   account: z.enum(ACCOUNT_IDS, { message: "Pilih cara pembayaran." }),
   note: z.preprocess(emptyToNull, z.string().trim().max(300, "Catatan maksimal 300 karakter.").nullable()),
+});
+
+const checkbox = z.preprocess((v) => v === "on" || v === "true", z.boolean());
+const popupUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => v === "" || /^\/(?!\/)/.test(v) || /^https:\/\//i.test(v), "Tautan harus diawali / (halaman internal) atau https://")
+  .default("");
+
+export const popupSettingsSchema = z
+  .object({
+    hero_image_path: storagePath,
+    enabled: checkbox,
+    auto_open: checkbox,
+    show_photo: checkbox,
+    show_name: checkbox,
+    show_tagline: checkbox,
+    show_summary: checkbox,
+    show_address: checkbox,
+    show_extra: checkbox,
+    show_cta: checkbox,
+    show_guide: checkbox,
+    title: z.string().trim().max(120, "Judul maksimal 120 karakter.").default(""),
+    description: z.string().trim().max(600, "Deskripsi maksimal 600 karakter.").default(""),
+    extra_text: z.string().trim().max(600, "Info tambahan maksimal 600 karakter.").default(""),
+    cta_label: z.string().trim().max(40, "Teks tombol maksimal 40 karakter.").default(""),
+    cta_url: popupUrl,
+    close_label: z.string().trim().max(40, "Teks tombol tutup maksimal 40 karakter.").default("Lanjutkan"),
+  })
+  .refine((d) => !d.show_cta || (d.cta_label !== "" && d.cta_url !== ""), {
+    message: "Isi teks dan tautan tombol aksi, atau nonaktifkan tombol aksi.",
+    path: ["cta_label"],
+  });
+
+export const donorTransactionSchema = z.object({
+  user_id: z.uuid("Pilih donatur."),
+  category_id: z.uuid("Pilih kategori pemasukan."),
+  amount: amountSchema.pipe(z.number().min(1000, "Nominal minimal Rp1.000.").max(1_000_000_000, "Nominal terlalu besar.")),
+  account: z.enum(["cash", "bsi"], { error: "Pilih akun sumber dana." }),
+  paid_on: z.iso.date("Tanggal tidak valid."),
+  sender_name: z.preprocess(emptyToNull, z.string().trim().max(120, "Nama pengirim maksimal 120 karakter.").nullable()),
+  note: z.preprocess(emptyToNull, z.string().trim().max(300, "Catatan maksimal 300 karakter.").nullable()),
+  post: checkbox,
+});
+
+export const incomeFilterSchema = z.object({
+  start: z.iso.date().optional(),
+  end: z.iso.date().optional(),
+  category: z.uuid().optional(),
 });

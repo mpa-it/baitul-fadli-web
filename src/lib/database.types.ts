@@ -271,14 +271,14 @@ isOneToOne: false
                   ]
                 },"site_settings": {
                   Row: {
-                    "address": string,"email": string,"hero_image_path": string | null,"id": number,"maps_url": string,"mosque_name": string,"payment_info": string,"phone": string,"profile_content": string,"service_hours": string,"tagline": string,"updated_at": string,"whatsapp": string
+                    "address": string,"email": string,"hero_image_path": string | null,"id": number,"maps_url": string,"mosque_name": string,"payment_info": string,"phone": string,"popup_settings": Json,"profile_content": string,"service_hours": string,"tagline": string,"updated_at": string,"whatsapp": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string,"email"?: string,"hero_image_path"?: string | null,"id"?: number,"maps_url"?: string,"mosque_name"?: string,"payment_info"?: string,"phone"?: string,"profile_content"?: string,"service_hours"?: string,"tagline"?: string,"updated_at"?: string,"whatsapp"?: string
+                    "address"?: string,"email"?: string,"hero_image_path"?: string | null,"id"?: number,"maps_url"?: string,"mosque_name"?: string,"payment_info"?: string,"phone"?: string,"popup_settings"?: Json,"profile_content"?: string,"service_hours"?: string,"tagline"?: string,"updated_at"?: string,"whatsapp"?: string
                   }
                   Update: {
-                    "address"?: string,"email"?: string,"hero_image_path"?: string | null,"id"?: number,"maps_url"?: string,"mosque_name"?: string,"payment_info"?: string,"phone"?: string,"profile_content"?: string,"service_hours"?: string,"tagline"?: string,"updated_at"?: string,"whatsapp"?: string
+                    "address"?: string,"email"?: string,"hero_image_path"?: string | null,"id"?: number,"maps_url"?: string,"mosque_name"?: string,"payment_info"?: string,"phone"?: string,"popup_settings"?: Json,"profile_content"?: string,"service_hours"?: string,"tagline"?: string,"updated_at"?: string,"whatsapp"?: string
                   }
                   Relationships: [
                     
@@ -375,14 +375,14 @@ isOneToOne: true
                   ]
                 },"voluntary_donations": {
                   Row: {
-                    "account_id": string,"admin_note": string | null,"amount": number,"category_id": string,"created_at": string,"donor_note": string | null,"id": string,"paid_on": string | null,"posted_at": string | null,"status": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
+                    "account_id": string,"admin_note": string | null,"amount": number,"category_id": string,"created_at": string,"donor_note": string | null,"id": string,"paid_on": string | null,"posted_at": string | null,"recorded_by_admin": boolean,"sender_name": string | null,"status": string,"user_id": string,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id": string,"admin_note"?: string | null,"amount": number,"category_id": string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"posted_at"?: string | null,"status"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "account_id": string,"admin_note"?: string | null,"amount": number,"category_id": string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"posted_at"?: string | null,"recorded_by_admin"?: boolean,"sender_name"?: string | null,"status"?: string,"user_id": string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "account_id"?: string,"admin_note"?: string | null,"amount"?: number,"category_id"?: string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"posted_at"?: string | null,"status"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "account_id"?: string,"admin_note"?: string | null,"amount"?: number,"category_id"?: string,"created_at"?: string,"donor_note"?: string | null,"id"?: string,"paid_on"?: string | null,"posted_at"?: string | null,"recorded_by_admin"?: boolean,"sender_name"?: string | null,"status"?: string,"user_id"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -456,6 +456,14 @@ isOneToOne: false
 "get_account_balances":
 { Args: Record<PropertyKey, never>; Returns: {
               "balance": number,"id": string,"name": string
+            }[]
+                           },
+"admin_record_donor_transaction":
+{ Args: { "p_account": string,"p_amount": number,"p_category": string,"p_note"?: string,"p_paid_on": string,"p_post"?: boolean,"p_sender"?: string,"p_user": string }; Returns: string
+                           },
+"get_income_breakdown":
+{ Args: { "p_category"?: string,"p_end": string,"p_start": string }; Returns: {
+              "account_id": string,"category_id": string,"category_name": string,"cnt": number,"source": string,"total": number
             }[]
                            },
 "get_ledger":

@@ -17,7 +17,7 @@ import {
   validationFailure,
   type ActionState,
 } from "@/lib/action-state";
-import { periodStatusSchema, voluntaryStatusSchema } from "@/lib/validation";
+import { donorTransactionSchema, periodStatusSchema, voluntaryStatusSchema } from "@/lib/validation";
 import { getUnposted, postingEnabled } from "@/lib/queries/posting";
 import { PERIOD_STATUS } from "@/lib/format";
 import { createServiceClient } from "@/lib/supabase/admin";
@@ -86,6 +86,33 @@ export async function postToBalanceAction(_: ActionState, formData: FormData): P
   revalidatePath("/", "layout");
   if (done === 0) return failure(firstError || "Gagal memasukkan ke saldo.");
   return success(`${done} donasi dimasukkan ke saldo.${firstError ? ` Sebagian gagal: ${firstError}` : ""}`);
+}
+
+/** Catat transaksi donatur dari mutasi bank/tunai: berstatus "Belum Masuk Saldo" sampai admin menekan "Masukkan ke Saldo". */
+export async function recordDonorTransactionAction(_: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await getAdminOrNull())) return FORBIDDEN;
+  const parsed = donorTransactionSchema.safeParse(formObject(formData));
+  if (!parsed.success) return validationFailure(parsed.error);
+  const d = parsed.data;
+  if (d.paid_on > jakartaToday()) return failure("Tanggal masuk tidak boleh di masa depan.");
+  const supabase = await createClient();
+  if (!(await postingEnabled(supabase))) {
+    return failure("Fitur ini butuh migrasi database terbaru. Jalankan SQL migrasi di Supabase terlebih dahulu.");
+  }
+  const { error } = await supabase.rpc("admin_record_donor_transaction", {
+    p_user: d.user_id,
+    p_category: d.category_id,
+    p_amount: d.amount,
+    p_account: d.account,
+    p_paid_on: d.paid_on,
+    p_sender: d.sender_name ?? undefined,
+    p_note: d.note ?? undefined,
+    p_post: d.post,
+  });
+  if (error) return failure(dbErrorMessage(error));
+  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
+  return success(d.post ? "Transaksi dicatat dan langsung dimasukkan ke saldo." : "Transaksi dicatat dengan status Belum Masuk Saldo.");
 }
 
 export async function sendReminderAction(_: ActionState, formData: FormData): Promise<ActionState> {

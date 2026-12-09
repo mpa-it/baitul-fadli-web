@@ -13,17 +13,25 @@ export type MosqueInfo = {
   summary: string;
   address: string;
   photo: string | null;
+  extra: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  closeLabel: string;
+  enabled: boolean;
+  autoOpen: boolean;
+  show: { photo: boolean; name: boolean; tagline: boolean; summary: boolean; address: boolean; extra: boolean; cta: boolean; guide: boolean };
 };
 
 /** Popup info masjid: tampil otomatis sekali per sesi saat aplikasi dibuka, bisa dibuka lagi lewat tombol ⓘ. */
 export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const { show } = info;
 
   useEffect(() => {
     const open = () => ref.current?.showModal();
     window.addEventListener(OPEN_EVENT, open);
     try {
-      if (!sessionStorage.getItem(SEEN_KEY)) {
+      if (info.enabled && info.autoOpen && !sessionStorage.getItem(SEEN_KEY)) {
         sessionStorage.setItem(SEEN_KEY, "1");
         open();
       }
@@ -31,17 +39,20 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
       // penyimpanan diblokir: jangan paksa popup
     }
     return () => window.removeEventListener(OPEN_EVENT, open);
-  }, []);
+  }, [info.enabled, info.autoOpen]);
+
+  if (!info.enabled) return null;
 
   return (
     <dialog
       ref={ref}
-      aria-labelledby="info-masjid-judul"
+      aria-label={info.name}
       className="m-auto w-[min(92vw,26rem)] overflow-hidden rounded-3xl p-0 shadow-2xl"
       onClick={(e) => {
         if (e.target === ref.current) ref.current?.close(); // klik di luar kartu menutup popup
       }}
     >
+      {show.photo ? (
       <div className="relative h-52 overflow-hidden bg-gradient-to-b from-[#cfe0f4] via-brand-50 to-white">
         <div className="lattice absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" aria-hidden />
         {info.photo ? (
@@ -64,25 +75,50 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
           </button>
         </form>
       </div>
+      ) : (
+        <form method="dialog" className="flex justify-end px-3 pt-3">
+          <button className="rounded-full bg-slate-100 p-1.5 text-slate-700 hover:bg-slate-200" aria-label="Tutup">
+            <X className="size-5" />
+          </button>
+        </form>
+      )}
       <div className="space-y-3 p-5">
-        <div>
-          <h2 id="info-masjid-judul" className="text-xl font-extrabold text-slate-900">
-            {info.name}
-          </h2>
-          {info.tagline && <p className="text-sm text-slate-600">{info.tagline}</p>}
-        </div>
-        {info.summary && <p className="text-sm leading-relaxed text-slate-700">{info.summary}</p>}
-        {info.address && (
+        {(show.name || show.tagline) && (
+          <div>
+            {show.name && (
+              <h2 id="info-masjid-judul" className="text-xl font-extrabold text-slate-900">
+                {info.name}
+              </h2>
+            )}
+            {show.tagline && info.tagline && <p className="text-sm text-slate-600">{info.tagline}</p>}
+          </div>
+        )}
+        {show.summary && info.summary && <p className="text-sm leading-relaxed text-slate-700">{info.summary}</p>}
+        {show.extra && info.extra && (
+          <p className="whitespace-pre-line rounded-xl bg-brand-50 p-3 text-sm leading-relaxed text-brand-900">{info.extra}</p>
+        )}
+        {show.address && info.address && (
           <p className="flex gap-2 text-sm text-slate-700">
             <MapPin className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {info.address}
           </p>
         )}
-        <a href="/panduan" className="flex items-center gap-2 text-sm font-semibold text-brand-800 underline underline-offset-4">
-          <BookOpen className="size-4" aria-hidden /> Unduh Buku Panduan Aplikasi (PDF)
-        </a>
+        {show.cta && info.ctaLabel && info.ctaUrl && (
+          <a
+            href={info.ctaUrl}
+            {...(info.ctaUrl.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="flex min-h-11 items-center justify-center rounded-xl bg-amber-500 px-4 font-bold text-slate-900 hover:bg-amber-400"
+          >
+            {info.ctaLabel}
+          </a>
+        )}
+        {show.guide && (
+          <a href="/panduan" className="flex items-center gap-2 text-sm font-semibold text-brand-800 underline underline-offset-4">
+            <BookOpen className="size-4" aria-hidden /> Unduh Buku Panduan Aplikasi (PDF)
+          </a>
+        )}
         <form method="dialog" className="pt-1">
           <Button type="submit" className="w-full">
-            Lanjutkan
+            {info.closeLabel}
           </Button>
         </form>
       </div>
@@ -90,7 +126,8 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
   );
 }
 
-export function MosqueInfoButton() {
+export function MosqueInfoButton({ enabled = true }: { enabled?: boolean }) {
+  if (!enabled) return null;
   return (
     <button
       type="button"

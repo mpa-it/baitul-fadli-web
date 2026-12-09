@@ -1,7 +1,7 @@
 -- Test keamanan (RLS/RBAC) dan logika bisnis. Jalankan: npx supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(165);
+select plan(183);
 
 -- ---------------------------------------------------------------------
 -- Fixture: 3 user (admin, donatur A, donatur B)
@@ -526,6 +526,47 @@ select lives_ok($$ select public.post_voluntary_to_balance((select id from publi
 select is((select count(*)::int from public.transactions t join public.voluntary_donations v on v.id = t.voluntary_donation_id where v.donor_note = 'uji tunda'), 1,
   'transaksi infaq lain dibuat saat dimasukkan ke saldo');
 reset role;
+
+-- ---------------------------------------------------------------------
+-- Catat transaksi donatur oleh admin, rincian pemasukan, pengaturan popup
+-- ---------------------------------------------------------------------
+select pg_temp.login('11111111-1111-1111-1111-111111111111');
+select lives_ok($$ select public.admin_record_donor_transaction('22222222-2222-2222-2222-222222222222',
+  (select id from public.categories where type = 'income' and is_active order by sort_order limit 1),
+  250000, 'bsi', current_date - 10, 'uji catat', 'catatan uji', false) $$, 'admin mencatat transaksi donatur');
+select is((select count(*)::int from public.voluntary_donations where sender_name = 'uji catat' and status = 'verified' and posted_at is null and recorded_by_admin), 1,
+  'transaksi dicatat berstatus belum masuk saldo');
+select is((select count(*)::int from public.transactions t join public.voluntary_donations v on v.id = t.voluntary_donation_id where v.sender_name = 'uji catat'), 0,
+  'pencatatan tidak menambah saldo (belum ada transaksi)');
+select lives_ok($$ select public.post_voluntary_to_balance((select id from public.voluntary_donations where sender_name = 'uji catat')) $$, 'masukkan ke saldo');
+select is((select count(*)::int from public.transactions t join public.voluntary_donations v on v.id = t.voluntary_donation_id where v.sender_name = 'uji catat'), 1,
+  'transaksi dibuat saat dimasukkan ke saldo');
+select lives_ok($$ select public.post_voluntary_to_balance((select id from public.voluntary_donations where sender_name = 'uji catat')) $$, 'memasukkan ulang tidak error');
+select is((select count(*)::int from public.transactions t join public.voluntary_donations v on v.id = t.voluntary_donation_id where v.sender_name = 'uji catat'), 1,
+  'memasukkan ulang tidak menggandakan transaksi');
+select throws_ok($$ select public.admin_record_donor_transaction('22222222-2222-2222-2222-222222222222',
+  (select id from public.categories where type = 'income' and is_active limit 1), 500, 'bsi', current_date, null, null, false) $$, 'P0001', null, 'nominal terlalu kecil ditolak');
+select throws_ok($$ select public.admin_record_donor_transaction('22222222-2222-2222-2222-222222222222',
+  (select id from public.categories where type = 'income' and is_active limit 1), 5000, 'bsi', current_date + 3, null, null, false) $$, 'P0001', null, 'tanggal masa depan ditolak');
+select throws_ok($$ select public.admin_record_donor_transaction('22222222-2222-2222-2222-222222222222',
+  (select id from public.categories where type = 'expense' limit 1), 5000, 'bsi', current_date, null, null, false) $$, 'P0001', null, 'kategori pengeluaran ditolak');
+select is((select coalesce(sum(total), 0) from public.get_income_breakdown(current_date - 400, current_date)),
+  (select coalesce(sum(amount), 0) from public.transactions where type = 'income' and transaction_date between current_date - 400 and current_date),
+  'total rincian pemasukan sama dengan total transaksi');
+select ok(exists (select 1 from public.get_income_breakdown(current_date - 400, current_date) where source = 'donasi_donatur'), 'rincian memuat sumber donasi donatur');
+select is((select count(distinct category_id)::int from public.get_income_breakdown(current_date - 400, current_date,
+  (select id from public.categories where type = 'income' and is_active order by sort_order limit 1))), 1, 'filter kategori hanya satu kategori');
+select lives_ok($$ update public.site_settings set popup_settings = '{"enabled": false, "title": "Uji"}'::jsonb where id = 1 $$, 'admin mengubah pengaturan popup');
+select is((select popup_settings ->> 'title' from public.site_settings where id = 1), 'Uji', 'pengaturan popup tersimpan');
+reset role;
+
+select pg_temp.login('22222222-2222-2222-2222-222222222222');
+select throws_ok($$ select public.admin_record_donor_transaction('22222222-2222-2222-2222-222222222222',
+  (select id from public.categories where type = 'income' and is_active limit 1), 5000, 'bsi', current_date, null, null, false) $$, '42501', null, 'donatur tidak bisa mencatat transaksi');
+select throws_ok($$ select * from public.get_income_breakdown(current_date - 30, current_date) $$, '42501', null, 'donatur tidak bisa melihat rincian pemasukan');
+update public.site_settings set popup_settings = '{"title": "Retas"}'::jsonb where id = 1;
+reset role;
+select is((select popup_settings ->> 'title' from public.site_settings where id = 1), 'Uji', 'donatur tidak bisa mengubah pengaturan popup');
 
 select * from finish();
 rollback;

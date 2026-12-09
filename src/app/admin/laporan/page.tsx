@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, PieChart } from "lucide-react";
 import { Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ActionForm, SubmitButton, TextField, TextAreaField } from "@/components/ui/form";
@@ -34,6 +34,11 @@ export default async function ReportsAdminPage({ searchParams }: { searchParams:
       <PageHeader
         title="Laporan Keuangan"
         description="Laporan pekanan (Jumat–Kamis). Draf pekan lalu dibuat otomatis setiap Jumat pagi — periksa, lalu publikasikan."
+        action={
+          <Link href="/admin/laporan/pemasukan" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50">
+            <PieChart className="size-4" aria-hidden /> Rincian Pemasukan
+          </Link>
+        }
       />
       <Card>
         <h2 className="mb-4 text-lg font-bold">Buat Laporan Manual</h2>

@@ -3,6 +3,7 @@ import { subscriptionSchema, transactionSchema, confirmPaymentSchema, openingBal
 import { nextDueDate } from "../src/lib/schedule";
 import { programStarted } from "../src/lib/donation-info";
 import { formatPeriodKey, formatRupiah } from "../src/lib/format";
+import { parsePopupSettings, POPUP_DEFAULTS, safePopupUrl } from "../src/lib/popup-settings";
 
 describe("subscriptionSchema", () => {
   it("menerima donasi bulanan tanpa field hari (field tidak dikirim)", () => {
@@ -215,5 +216,28 @@ describe("agenda rutin (pengulangan)", () => {
     const once = eventSchema.safeParse({ title: "Rapat", event_date: "2026-12-10", recurrence_end: "2027-01-01" });
     expect(once.success && once.data.recurrence).toBe("none");
     expect(once.success && once.data.recurrence_end).toBeNull();
+  });
+});
+
+describe("popup settings", () => {
+  it("memakai bawaan untuk data kosong/rusak", () => {
+    expect(parsePopupSettings({})).toEqual(POPUP_DEFAULTS);
+    expect(parsePopupSettings(null)).toEqual(POPUP_DEFAULTS);
+    expect(parsePopupSettings([1, 2])).toEqual(POPUP_DEFAULTS);
+    expect(parsePopupSettings({ enabled: "ya", title: 5 })).toEqual(POPUP_DEFAULTS);
+  });
+  it("membaca nilai yang valid", () => {
+    const p = parsePopupSettings({ enabled: false, show_address: false, title: "Halo", close_label: "  " });
+    expect(p.enabled).toBe(false);
+    expect(p.show_address).toBe(false);
+    expect(p.title).toBe("Halo");
+    expect(p.close_label).toBe("Lanjutkan");
+  });
+  it("hanya mengizinkan tautan internal atau https", () => {
+    expect(safePopupUrl("/infaq")).toBe("/infaq");
+    expect(safePopupUrl("https://contoh.id/x")).toBe("https://contoh.id/x");
+    expect(safePopupUrl("javascript:alert(1)")).toBeNull();
+    expect(safePopupUrl("//evil.com")).toBeNull();
+    expect(safePopupUrl("http://contoh.id")).toBeNull();
   });
 });

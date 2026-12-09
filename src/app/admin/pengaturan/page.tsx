@@ -1,8 +1,6 @@
 import { Card, PageHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ActionForm, MoneyField, SubmitButton, TextField, TextAreaField } from "@/components/ui/form";
-import { FileUpload } from "@/components/ui/file-upload";
-import { publicMediaUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth";
 import { saveSettingsAction } from "@/lib/actions/admin-content";
@@ -35,22 +33,13 @@ export default async function SettingsPage() {
         <ActionForm action={saveSettingsAction} className="space-y-5">
           <TextField label="Nama Masjid" name="mosque_name" defaultValue={s?.mosque_name} required maxLength={120} />
           <TextField label="Slogan / Tagline" name="tagline" defaultValue={s?.tagline} maxLength={200} />
-          <FileUpload
-            name="hero_image_path"
-            label="Foto Masjid untuk Popup Info (opsional)"
-            bucket="public-media"
-            folder="site"
-            defaultPath={s?.hero_image_path}
-            previewUrl={publicMediaUrl(s?.hero_image_path)}
-            hint="Tampil di popup info saat aplikasi dibuka. Jika kosong, memakai gambar bangunan masjid bawaan."
-          />
           <TextAreaField
             label="Profil Masjid"
             name="profile_content"
             rows={18}
             defaultValue={s?.profile_content}
             maxLength={20000}
-            hint="Paragraf pertama (selain salam) tampil sebagai ringkasan di popup info masjid."
+            hint="Paragraf pertama (selain salam) tampil sebagai ringkasan di popup info masjid. Foto & isi popup diatur di menu Popup Info."
           />
           <TextAreaField label="Alamat" name="address" rows={2} defaultValue={s?.address} maxLength={500} />
           <div className="grid gap-5 sm:grid-cols-2">
