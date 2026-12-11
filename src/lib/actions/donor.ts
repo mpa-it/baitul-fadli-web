@@ -121,14 +121,42 @@ export async function submitVoluntaryDonationAction(_: ActionState, formData: Fo
   redirect(formData.get("via") === "konfirmasi" ? "/akun/konfirmasi?terkirim=1" : "/akun/donasi-lain?terkirim=1");
 }
 
-/** Satu pintu "Konfirmasi Transfer": meneruskan ke alur yang sesuai dengan jenis transfer. */
+/**
+ * Konfirmasi transfer sederhana (tanggal, nominal, keterangan). Diarahkan otomatis:
+ * ada komitmen yang belum dibayar -> dicatat untuk komitmen tertua; selain itu -> infaq/shodaqoh.
+ * Pengurus dapat menyesuaikan jenis dan akun saat verifikasi.
+ */
 export async function submitTransferConfirmationAction(prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await getCurrentUser();
+  if (!user) return NOT_LOGGED_IN;
   formData.set("via", "konfirmasi");
-  const kind = formData.get("kind");
-  if (kind === "bill") return confirmPaymentAction(prev, formData);
-  if (kind === "advance") return submitOffSchedulePaymentAction(prev, formData);
-  if (kind === "other") return submitVoluntaryDonationAction(prev, formData);
-  return failure("Pilih untuk apa transfer Anda.");
+  formData.set("account", "bsi");
+  const supabase = await createClient();
+  const { data: open } = await supabase
+    .from("donation_periods")
+    .select("id")
+    .eq("user_id", user.id)
+    .in("status", ["pending", "unpaid"])
+    .order("due_date")
+    .limit(1)
+    .maybeSingle();
+  if (open) {
+    formData.set("period_id", open.id);
+    return confirmPaymentAction(prev, formData);
+  }
+  const { data: cat } = await supabase
+    .from("categories")
+    .select("id")
+    .eq("type", "income")
+    .eq("is_active", true)
+    .eq("donor_selectable", true)
+    .order("sort_order")
+    .order("name")
+    .limit(1)
+    .maybeSingle();
+  if (!cat) return failure("Belum ada jenis infaq yang tersedia. Silakan hubungi pengurus masjid.");
+  formData.set("category_id", cat.id);
+  return submitVoluntaryDonationAction(prev, formData);
 }
 
 export async function createTelegramLinkAction(): Promise<ActionState & { url?: string }> {

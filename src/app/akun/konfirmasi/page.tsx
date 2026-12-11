@@ -13,16 +13,14 @@ import { jakartaToday, shiftIsoDate } from "@/lib/schedule";
 
 export const metadata = { title: "Konfirmasi Transfer" };
 
-export default async function TransferConfirmPage({ searchParams }: { searchParams: Promise<{ terkirim?: string; jenis?: string }> }) {
-  const { terkirim, jenis } = await searchParams;
+export default async function TransferConfirmPage({ searchParams }: { searchParams: Promise<{ terkirim?: string }> }) {
+  const { terkirim } = await searchParams;
   const user = await requireUser("/akun/konfirmasi");
   const supabase = await createClient();
   const today = jakartaToday();
-  const [{ subscription, periods }, settings, { data: options }, { data: categories }, { data: voluntary }] = await Promise.all([
+  const [{ subscription, periods }, settings, { data: voluntary }] = await Promise.all([
     getDonorData(user.id),
     getSiteSettings(),
-    supabase.rpc("get_offschedule_options", { p_limit: 12 }),
-    supabase.from("categories").select("id, name").eq("type", "income").eq("is_active", true).eq("donor_selectable", true).order("sort_order").order("name"),
     supabase
       .from("voluntary_donations")
       .select("id, amount, created_at, categories(name)")
@@ -31,18 +29,10 @@ export default async function TransferConfirmPage({ searchParams }: { searchPara
       .order("created_at", { ascending: false })
       .limit(10),
   ]);
-  const active = subscription?.status === "active";
   const bills = periods
     .filter((p) => p.status === "pending" || p.status === "unpaid")
-    .map((p) => ({ id: p.id, period_key: p.period_key, due_date: p.due_date, amount: Number(p.amount) }));
-  const advance =
-    active && options?.length
-      ? {
-          options: options.map((o) => ({ period_key: o.period_key, due_date: o.due_date })),
-          amount: Number(subscription.amount),
-          unit: (subscription.frequency === "weekly" ? "pekan" : "bulan") as "bulan" | "pekan",
-        }
-      : null;
+    .map((p) => ({ due_date: p.due_date, amount: Number(p.amount) }))
+    .sort((x, y) => x.due_date.localeCompare(y.due_date));
   const waitingPeriods = periods.filter((p) => p.status === "awaiting_verification");
 
   return (
@@ -54,7 +44,7 @@ export default async function TransferConfirmPage({ searchParams }: { searchPara
       )}
       <PageHeader
         title="Konfirmasi Transfer"
-        description="Sudah transfer atau menyerahkan infaq? Laporkan di sini: pilih untuk apa, isi tanggalnya, lalu kirim. Pengurus akan mengecek dan memverifikasinya."
+        description="Sudah transfer infaq? Isi tanggal, nominal, dan keterangan, lalu kirim. Pengurus akan mengecek dan memverifikasinya."
       />
 
       <PaymentInfo text={settings.payment_info} />
@@ -63,14 +53,7 @@ export default async function TransferConfirmPage({ searchParams }: { searchPara
       </Link>
 
       <Card>
-        <TransferConfirmForm
-          bills={bills}
-          advance={advance}
-          categories={categories ?? []}
-          today={today}
-          minDate={shiftIsoDate(today, -31)}
-          initialKind={jenis}
-        />
+        <TransferConfirmForm today={today} minDate={shiftIsoDate(today, -31)} defaultAmount={bills[0]?.amount} />
         {!subscription && (
           <p className="mt-4 text-slate-600">
             Ingin berinfaq rutin? <Link href="/akun/donasi" className="font-semibold text-brand-800 underline underline-offset-4">Atur infaq rutin</Link> agar kami mengingatkan Anda.
