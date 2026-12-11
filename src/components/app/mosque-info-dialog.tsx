@@ -51,42 +51,35 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
       <dialog
         ref={ref}
         aria-label={info.name}
-        className="m-auto w-fit max-w-[94vw] overflow-visible bg-transparent p-0 shadow-none open:block"
+        className="m-auto w-fit max-w-[94vw] overflow-visible bg-transparent p-0 shadow-none outline-none open:block"
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}
       >
         <div className="relative">
-          <a href={info.photo} target="_blank" rel="noopener noreferrer" aria-label="Buka poster ukuran penuh">
+          <a href={info.photo} target="_blank" rel="noopener noreferrer" aria-label="Buka poster ukuran penuh" className="block outline-none">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={info.photo}
               alt={`Poster ${info.name}`}
-              className="mx-auto block h-auto w-auto max-h-[calc(100dvh-6.5rem)] max-w-[94vw] rounded-2xl object-contain shadow-2xl"
+              className="mx-auto block h-auto w-auto max-h-[calc(100dvh-2rem)] max-w-[94vw] rounded-2xl object-contain shadow-2xl"
             />
           </a>
           <form method="dialog">
-            <button className="absolute top-2 right-2 rounded-full bg-white/90 p-1.5 text-slate-700 shadow hover:bg-white" aria-label="Tutup">
+            <button className="absolute top-2 right-2 rounded-full bg-white/90 p-2 text-slate-800 shadow-lg hover:bg-white" aria-label="Tutup">
               <X className="size-5" />
             </button>
           </form>
         </div>
-        <div className="mt-2 flex gap-2">
-          {show.cta && info.ctaLabel && info.ctaUrl && (
-            <a
-              href={info.ctaUrl}
-              {...(info.ctaUrl.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="flex min-h-11 flex-1 items-center justify-center rounded-xl bg-amber-500 px-3 text-center font-bold text-slate-900 hover:bg-amber-400"
-            >
-              {info.ctaLabel}
-            </a>
-          )}
-          <form method="dialog" className="flex-1">
-            <Button type="submit" variant="secondary" className="w-full bg-white">
-              {info.closeLabel}
-            </Button>
-          </form>
-        </div>
+        {show.cta && info.ctaLabel && info.ctaUrl && (
+          <a
+            href={info.ctaUrl}
+            {...(info.ctaUrl.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-amber-500 px-3 text-center font-bold text-slate-900 shadow-lg hover:bg-amber-400"
+          >
+            {info.ctaLabel}
+          </a>
+        )}
       </dialog>
     );
   }
