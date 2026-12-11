@@ -54,13 +54,13 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
       <dialog
         ref={ref}
         aria-label={info.name}
-        className="m-auto w-fit max-w-[94vw] overflow-visible bg-transparent p-0 shadow-none outline-none open:block"
+        className="m-auto w-fit max-w-[94vw] overflow-visible bg-transparent p-0 shadow-none !outline-none open:block"
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}
       >
         <div className="relative">
-          <a href={info.photo} target="_blank" rel="noopener noreferrer" aria-label="Buka poster ukuran penuh" className="block outline-none">
+          <a href={info.photo} target="_blank" rel="noopener noreferrer" aria-label="Buka poster ukuran penuh" className="block !outline-none">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={info.photo}
