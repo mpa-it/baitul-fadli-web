@@ -46,7 +46,10 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
 
   // Mode poster: hanya poster, memenuhi layar secara utuh (tanpa dipotong, menyesuaikan lebar & tinggi layar).
   // Ketuk poster untuk membuka ukuran penuh (bisa di-zoom).
-  if (info.layout === "poster" && info.photo) {
+  const hasText =
+    show.name || show.guide || (show.tagline && info.tagline) || (show.summary && info.summary) || (show.extra && info.extra) || (show.address && info.address);
+  // Poster saja: dipilih admin, atau otomatis bila ada gambar dan tidak ada teks yang ditampilkan.
+  if (info.photo && show.photo && (info.layout === "poster" || !hasText)) {
     return (
       <dialog
         ref={ref}
