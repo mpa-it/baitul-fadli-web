@@ -47,24 +47,27 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
     <dialog
       ref={ref}
       aria-label={info.name}
-      className="m-auto w-[min(92vw,26rem)] overflow-hidden rounded-3xl p-0 shadow-2xl"
+      className="m-auto max-h-[90dvh] w-[min(92vw,26rem)] overflow-hidden rounded-3xl p-0 shadow-2xl open:flex open:flex-col"
       onClick={(e) => {
         if (e.target === ref.current) ref.current?.close(); // klik di luar kartu menutup popup
       }}
     >
       {show.photo ? (
-      <div className="relative h-52 overflow-hidden bg-gradient-to-b from-[#cfe0f4] via-brand-50 to-white">
-        <div className="lattice absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" aria-hidden />
+      <div className={info.photo ? "relative shrink-0 bg-slate-100" : "relative h-52 shrink-0 overflow-hidden bg-gradient-to-b from-[#cfe0f4] via-brand-50 to-white"}>
         {info.photo ? (
+          // Poster ditampilkan penuh (tanpa dipotong); tingginya dibatasi agar bagian teks tetap terlihat.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={info.photo} alt={`Foto ${info.name}`} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={info.photo} alt={`Foto ${info.name}`} className="mx-auto block h-auto max-h-[46dvh] w-full object-contain" />
         ) : (
-        // eslint-disable-next-line @next/next/no-img-element
+        <>
+        <div className="lattice absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_80%)]" aria-hidden />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/masjid-baitul-fadli.webp"
           alt={`Bangunan ${info.name}`}
           className="absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2 drop-shadow-[0_12px_18px_rgba(15,33,64,0.25)]"
         />
+        </>
         )}
         <form method="dialog">
           <button
@@ -76,13 +79,13 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
         </form>
       </div>
       ) : (
-        <form method="dialog" className="flex justify-end px-3 pt-3">
+        <form method="dialog" className="flex shrink-0 justify-end px-3 pt-3">
           <button className="rounded-full bg-slate-100 p-1.5 text-slate-700 hover:bg-slate-200" aria-label="Tutup">
             <X className="size-5" />
           </button>
         </form>
       )}
-      <div className="space-y-3 p-5">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-5">
         {(show.name || show.tagline) && (
           <div>
             {show.name && (
@@ -102,6 +105,8 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
             <MapPin className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {info.address}
           </p>
         )}
+      </div>
+      <div className="shrink-0 space-y-2 border-t border-slate-200 bg-white p-4">
         {show.cta && info.ctaLabel && info.ctaUrl && (
           <a
             href={info.ctaUrl}
@@ -116,7 +121,7 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
             <BookOpen className="size-4" aria-hidden /> Unduh Buku Panduan Aplikasi (PDF)
           </a>
         )}
-        <form method="dialog" className="pt-1">
+        <form method="dialog">
           <Button type="submit" className="w-full">
             {info.closeLabel}
           </Button>
