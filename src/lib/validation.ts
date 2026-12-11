@@ -292,6 +292,7 @@ const popupUrl = z
 export const popupSettingsSchema = z
   .object({
     hero_image_path: storagePath,
+    layout: z.enum(["standard", "poster"]).default("standard"),
     enabled: checkbox,
     auto_open: checkbox,
     show_photo: checkbox,

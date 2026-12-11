@@ -18,6 +18,7 @@ export type MosqueInfo = {
   ctaUrl: string;
   closeLabel: string;
   enabled: boolean;
+  layout: "standard" | "poster";
   autoOpen: boolean;
   show: { photo: boolean; name: boolean; tagline: boolean; summary: boolean; address: boolean; extra: boolean; cta: boolean; guide: boolean };
 };
@@ -42,6 +43,51 @@ export function MosqueInfoDialog({ info }: { info: MosqueInfo }) {
   }, [info.enabled, info.autoOpen]);
 
   if (!info.enabled) return null;
+
+  // Mode poster: hanya poster ukuran besar; ketuk poster untuk membuka ukuran penuh (bisa di-zoom).
+  if (info.layout === "poster" && info.photo) {
+    return (
+      <dialog
+        ref={ref}
+        aria-label={info.name}
+        className="m-auto max-h-[94dvh] w-[min(94vw,30rem)] overflow-hidden rounded-3xl bg-white p-0 shadow-2xl open:flex open:flex-col"
+        onClick={(e) => {
+          if (e.target === ref.current) ref.current?.close();
+        }}
+      >
+        <div className="relative min-h-0 flex-1 overflow-auto bg-slate-100">
+          <a href={info.photo} target="_blank" rel="noopener noreferrer" aria-label="Buka poster ukuran penuh">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={info.photo} alt={`Poster ${info.name}`} className="mx-auto block h-auto max-h-[72dvh] w-full object-contain" />
+          </a>
+          <form method="dialog">
+            <button className="absolute top-3 right-3 rounded-full bg-white/90 p-1.5 text-slate-700 shadow hover:bg-white" aria-label="Tutup">
+              <X className="size-5" />
+            </button>
+          </form>
+        </div>
+        <div className="shrink-0 space-y-2 border-t border-slate-200 bg-white p-3">
+          {show.cta && info.ctaLabel && info.ctaUrl && (
+            <a
+              href={info.ctaUrl}
+              {...(info.ctaUrl.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="flex min-h-11 items-center justify-center rounded-xl bg-amber-500 px-4 font-bold text-slate-900 hover:bg-amber-400"
+            >
+              {info.ctaLabel}
+            </a>
+          )}
+          <a href={info.photo} target="_blank" rel="noopener noreferrer" className="block text-center text-sm font-semibold text-brand-800 underline underline-offset-4">
+            Lihat poster ukuran penuh (bisa di-zoom)
+          </a>
+          <form method="dialog">
+            <Button type="submit" className="w-full">
+              {info.closeLabel}
+            </Button>
+          </form>
+        </div>
+      </dialog>
+    );
+  }
 
   return (
     <dialog

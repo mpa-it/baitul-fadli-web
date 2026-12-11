@@ -24,6 +24,7 @@ export function mosqueInfoFrom(s: SiteSettings): MosqueInfo {
     ctaUrl: ctaUrl ?? "",
     closeLabel: cfg.close_label.trim() || "Lanjutkan",
     enabled: cfg.enabled,
+    layout: cfg.layout,
     autoOpen: cfg.auto_open,
     show: {
       photo: cfg.show_photo,

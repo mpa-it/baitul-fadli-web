@@ -2,6 +2,8 @@
 export type PopupSettings = {
   /** Fitur popup aktif (tombol ⓘ & popup). */
   enabled: boolean;
+  /** "standard" = gambar + teks; "poster" = hanya poster ukuran besar (teks disembunyikan). */
+  layout: "standard" | "poster";
   /** Tampil otomatis sekali per sesi saat aplikasi dibuka. */
   auto_open: boolean;
   show_photo: boolean;
@@ -23,6 +25,7 @@ export type PopupSettings = {
 
 export const POPUP_DEFAULTS: PopupSettings = {
   enabled: true,
+  layout: "standard",
   auto_open: true,
   show_photo: true,
   show_name: true,
@@ -53,6 +56,7 @@ export function parsePopupSettings(raw: unknown): PopupSettings {
   const o = raw as Record<string, unknown>;
   for (const k of BOOL_KEYS) if (typeof o[k] === "boolean") out[k] = o[k];
   for (const k of TEXT_KEYS) if (typeof o[k] === "string") out[k] = o[k];
+  if (o.layout === "poster" || o.layout === "standard") out.layout = o.layout;
   if (!out.close_label.trim()) out.close_label = POPUP_DEFAULTS.close_label;
   return out;
 }

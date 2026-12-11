@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui/card";
-import { ActionForm, CheckboxField, SubmitButton, TextAreaField, TextField } from "@/components/ui/form";
+import { ActionForm, CheckboxField, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/ui/form";
 import { FileUpload } from "@/components/ui/file-upload";
 import { requireAdmin } from "@/lib/auth";
 import { getSiteSettings } from "@/lib/queries/public";
@@ -30,6 +30,16 @@ export default async function PopupSettingsPage() {
         <Card className="space-y-4">
           <h2 className="text-lg font-bold">Tampilan Umum</h2>
           <CheckboxField name="enabled" defaultChecked={p.enabled} label="Aktifkan popup info" hint="Jika dimatikan, popup dan tombol ⓘ di header tidak ditampilkan." />
+          <SelectField
+            label="Mode Tampilan"
+            name="layout"
+            defaultValue={p.layout}
+            options={[
+              { value: "standard", label: "Standar: gambar + judul + deskripsi" },
+              { value: "poster", label: "Poster saja: poster besar, teks disembunyikan" },
+            ]}
+            hint="Mode poster butuh gambar popup. Pengunjung bisa mengetuk poster untuk membukanya ukuran penuh dan memperbesar. Pada mode ini, judul, deskripsi, dan alamat tidak ditampilkan."
+          />
           <CheckboxField name="auto_open" defaultChecked={p.auto_open} label="Tampil otomatis saat website dibuka" hint="Sekali per sesi. Pengunjung tetap bisa membukanya lewat tombol ⓘ." />
         </Card>
 
